@@ -1,0 +1,259 @@
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { listingService } from '../services/listingService';
+import { getApiErrorMessage } from '../services/api';
+import { useDebounce } from '../hooks/useDebounce';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import SearchBar from '../components/SearchBar';
+import CategoryBar from '../components/CategoryBar';
+import FilterBar from '../components/FilterBar';
+import ListingCard from '../components/ListingCard';
+import ListingMap from '../components/ListingMap';
+import ListingSkeleton from '../components/ListingSkeleton';
+import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
+
+const DEFAULT_FILTERS = {
+  minPrice: '',
+  maxPrice: '',
+  propertyType: 'All',
+  bedrooms: '',
+  amenities: [],
+  sort: 'newest',
+};
+
+const DEFAULT_SEARCH = {
+  q: '',
+  checkIn: '',
+  checkOut: '',
+  guests: '',
+};
+
+export default function HomePage() {
+  useDocumentTitle('Discover Unique Stays');
+
+  const [search, setSearch] = useState(DEFAULT_SEARCH);
+  const [appliedSearch, setAppliedSearch] = useState(DEFAULT_SEARCH);
+  const [category, setCategory] = useState('All');
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [showMap, setShowMap] = useState(false);
+  const [activeListingId, setActiveListingId] = useState(null);
+  const [page, setPage] = useState(1);
+
+  const [listings, setListings] = useState([]);
+  const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const debouncedQuery = useDebounce(search.q, 350);
+
+  const effectiveParams = useMemo(
+    () => ({
+      q: debouncedQuery.trim(),
+      checkIn: appliedSearch.checkIn,
+      checkOut: appliedSearch.checkOut,
+      guests: appliedSearch.guests,
+      category: category === 'All' ? '' : category,
+      minPrice: filters.minPrice,
+      maxPrice: filters.maxPrice,
+      propertyType: filters.propertyType === 'All' ? '' : filters.propertyType,
+      bedrooms: filters.bedrooms,
+      amenities: filters.amenities.join(','),
+      sort: filters.sort,
+      page,
+      limit: showMap ? 30 : 12,
+    }),
+    [debouncedQuery, appliedSearch, category, filters, page, showMap]
+  );
+
+  const fetchListings = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await listingService.getListings(effectiveParams);
+      setListings(response.data || []);
+      setMeta(response.meta || { page: 1, totalPages: 1, total: 0 });
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Could not load stays right now.'));
+    } finally {
+      setLoading(false);
+    }
+  }, [effectiveParams]);
+
+  useEffect(() => {
+    fetchListings();
+  }, [fetchListings]);
+
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (filters.minPrice) count += 1;
+    if (filters.maxPrice) count += 1;
+    if (filters.propertyType !== 'All') count += 1;
+    if (filters.bedrooms) count += 1;
+    if (filters.amenities.length > 0) count += filters.amenities.length;
+    if (filters.sort !== 'newest') count += 1;
+    return count;
+  }, [filters]);
+
+  const hasActiveSearch =
+    Boolean(search.q || search.checkIn || search.checkOut || search.guests) ||
+    category !== 'All' ||
+    activeFilterCount > 0;
+
+  const handleClearAll = () => {
+    setSearch(DEFAULT_SEARCH);
+    setAppliedSearch(DEFAULT_SEARCH);
+    setCategory('All');
+    setFilters(DEFAULT_FILTERS);
+    setPage(1);
+  };
+
+  return (
+    <main id="main-content" className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <section className="space-y-4">
+        <div className="text-center">
+          <h1 className="text-[clamp(1.75rem,1.25rem+1.8vw,2.65rem)] font-extrabold tracking-tight text-neutral-900">
+            Find your next unforgettable stay
+          </h1>
+          <p className="mx-auto mt-1 max-w-xl text-sm text-neutral-600 sm:text-base">
+            Curated homes, cabins, and villas with live availability and conflict-free booking.
+          </p>
+        </div>
+
+        <SearchBar
+          values={search}
+          onChange={(patch) => setSearch((prev) => ({ ...prev, ...patch }))}
+          onSubmit={() => {
+            setAppliedSearch(search);
+            setPage(1);
+          }}
+          onClear={handleClearAll}
+          hasActiveSearch={hasActiveSearch}
+        />
+      </section>
+
+      <CategoryBar
+        selectedCategory={category}
+        onSelectCategory={(nextCat) => {
+          setCategory(nextCat);
+          setPage(1);
+        }}
+        activeFilterCount={activeFilterCount}
+        onOpenFilters={() => setFiltersOpen(true)}
+        showMap={showMap}
+        onToggleMap={() => {
+          setShowMap((prev) => !prev);
+          setPage(1);
+        }}
+      />
+
+      <section aria-label="Search results" className="space-y-5">
+        {!loading && !error && (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-neutral-600">
+            <p aria-live="polite">
+              <strong className="font-bold text-neutral-900">{meta.total}</strong>{' '}
+              {meta.total === 1 ? 'stay' : 'stays'} available
+              {category !== 'All' ? ` in ${category}` : ''}
+              {appliedSearch.checkIn && appliedSearch.checkOut
+                ? ` · ${appliedSearch.checkIn} to ${appliedSearch.checkOut}`
+                : ''}
+            </p>
+            {hasActiveSearch && (
+              <button
+                type="button"
+                onClick={handleClearAll}
+                className="text-xs font-semibold text-neutral-900 underline underline-offset-4 hover:text-brand"
+              >
+                Reset all filters
+              </button>
+            )}
+          </div>
+        )}
+
+        {error ? (
+          <ErrorState
+            title="Could not load stays"
+            message={error}
+            onRetry={fetchListings}
+          />
+        ) : loading ? (
+          <ListingSkeleton count={8} />
+        ) : listings.length === 0 ? (
+          <EmptyState
+            title="No results found"
+            description="No properties match your current dates, destination, or filter settings. Try clearing some filters to explore more stays."
+            actionLabel="Clear all filters"
+            onAction={handleClearAll}
+          />
+        ) : showMap ? (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+            <div className="order-2 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:order-1">
+              {listings.map((listing, idx) => (
+                <ListingCard
+                  key={listing._id}
+                  listing={listing}
+                  priority={idx < 2}
+                  onHover={setActiveListingId}
+                />
+              ))}
+            </div>
+            <div className="order-1 lg:order-2 lg:sticky lg:top-24 lg:self-start">
+              <ListingMap
+                listings={listings}
+                activeListingId={activeListingId}
+                heightClass="h-[360px] lg:h-[calc(100dvh-8.5rem)]"
+              />
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="listings-grid">
+              {listings.map((listing, idx) => (
+                <ListingCard
+                  key={listing._id}
+                  listing={listing}
+                  priority={idx < 4}
+                />
+              ))}
+            </div>
+
+            {meta.totalPages > 1 && (
+              <nav aria-label="Pagination" className="flex items-center justify-center gap-3 pt-4">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="rounded-full border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-800 transition hover:border-neutral-900 disabled:opacity-40"
+                >
+                  Previous
+                </button>
+                <span className="text-sm font-medium text-neutral-600">
+                  Page <strong className="text-neutral-900">{meta.page}</strong> of{' '}
+                  {meta.totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={page >= meta.totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="rounded-full border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-800 transition hover:border-neutral-900 disabled:opacity-40"
+                >
+                  Next
+                </button>
+              </nav>
+            )}
+          </>
+        )}
+      </section>
+
+      <FilterBar
+        open={filtersOpen}
+        filters={filters}
+        onClose={() => setFiltersOpen(false)}
+        onApply={(nextFilters) => {
+          setFilters(nextFilters);
+          setPage(1);
+        }}
+      />
+    </main>
+  );
+}
