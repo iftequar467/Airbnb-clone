@@ -12,6 +12,7 @@ const reviewRoutes = require('./routes/reviewRoutes');
 const wishlistRoutes = require('./routes/wishlistRoutes');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
+const ApiError = require('./utils/ApiError');
 
 const app = express();
 
@@ -23,15 +24,22 @@ app.use(
   })
 );
 
+const isLocalDevOrigin = (origin) =>
+  !env.isProduction && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+
 app.use(
   cors({
     origin(origin, callback) {
       if (!origin) return callback(null, true);
       const normalized = origin.replace(/\/+$/, '');
-      if (env.clientUrls.includes(normalized) || env.clientUrls.includes('*')) {
+      if (
+        env.clientUrls.includes(normalized) ||
+        env.clientUrls.includes('*') ||
+        isLocalDevOrigin(normalized)
+      ) {
         return callback(null, true);
       }
-      return callback(new Error(`Origin ${origin} is not allowed by CORS`));
+      return callback(new ApiError(403, `Origin ${origin} is not allowed by CORS`));
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
