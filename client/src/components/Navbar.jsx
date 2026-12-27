@@ -9,6 +9,7 @@ import {
   Briefcase,
   LayoutDashboard,
   LogOut,
+  Compass,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -18,6 +19,7 @@ export default function Navbar() {
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef(null);
 
   useEffect(() => {
@@ -37,6 +39,17 @@ export default function Navbar() {
     };
   }, []);
 
+  // Fallback header shadow class where native CSS scroll-driven animations are unavailable
+  useEffect(() => {
+    if (CSS.supports('(animation-timeline: scroll()) and (animation-range: 0% 100%)')) {
+      return undefined;
+    }
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const handleLogout = () => {
     logout();
     setMenuOpen(false);
@@ -45,41 +58,51 @@ export default function Navbar() {
   };
 
   const navLinkClass = ({ isActive }) =>
-    `rounded-full px-3.5 py-2 text-sm font-medium transition ${
-      isActive ? 'bg-neutral-100 text-neutral-900 font-semibold' : 'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'
+    `relative inline-flex items-center gap-1.5 px-3.5 py-2 text-sm transition ${
+      isActive
+        ? 'font-bold text-neutral-900 after:absolute after:inset-x-3.5 after:-bottom-[13px] after:h-[2.5px] after:rounded-full after:bg-neutral-900'
+        : 'font-medium text-neutral-600 hover:rounded-full hover:bg-neutral-100 hover:text-neutral-900'
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white/95 backdrop-blur-md">
+    <header
+      className={`site-header sticky top-0 z-40 border-b border-neutral-200/80 bg-white/95 backdrop-blur-md ${
+        scrolled ? 'is-scrolled' : ''
+      }`}
+    >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           to="/"
-          className="inline-flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-2"
+          className="group inline-flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-2"
           aria-label="StayNest home"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white shadow-sm">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white shadow-sm transition group-hover:scale-105">
             <Home className="h-5 w-5" aria-hidden="true" />
           </span>
           <span className="text-lg font-extrabold tracking-tight text-brand">staynest</span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-2 md:flex">
           <NavLink to="/" end className={navLinkClass}>
-            Explore
+            <Compass className="h-4 w-4" aria-hidden="true" />
+            <span>Homes</span>
           </NavLink>
           {isAuthenticated && (
             <>
               <NavLink to="/trips" className={navLinkClass}>
-                Trips
+                <Briefcase className="h-4 w-4" aria-hidden="true" />
+                <span>Trips</span>
               </NavLink>
               <NavLink to="/wishlists" className={navLinkClass}>
-                Wishlists
+                <Heart className="h-4 w-4" aria-hidden="true" />
+                <span>Wishlists</span>
               </NavLink>
             </>
           )}
           {isHost && (
             <NavLink to="/host" className={navLinkClass}>
-              Host Dashboard
+              <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+              <span>Host Dashboard</span>
             </NavLink>
           )}
         </nav>
@@ -90,11 +113,11 @@ export default function Navbar() {
               to="/host"
               className="hidden rounded-full px-3.5 py-2 text-sm font-semibold text-neutral-800 transition hover:bg-neutral-100 sm:inline-block"
             >
-              Manage stays
+              Switch to hosting
             </Link>
           )}
 
-          {!isAuthenticated ? (
+          {!isAuthenticated && (
             <div className="hidden items-center gap-2 sm:flex">
               <Link
                 to="/login"
@@ -104,12 +127,12 @@ export default function Navbar() {
               </Link>
               <Link
                 to="/register"
-                className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-dark"
+                className="btn-brand-gradient rounded-full px-4 py-2 text-sm font-semibold text-white shadow-sm"
               >
                 Sign up
               </Link>
             </div>
-          ) : null}
+          )}
 
           <button
             type="button"
@@ -132,7 +155,11 @@ export default function Navbar() {
               />
             ) : (
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-800 text-xs font-semibold text-white">
-                {isAuthenticated ? user?.name?.charAt(0).toUpperCase() : <User className="h-4 w-4" aria-hidden="true" />}
+                {isAuthenticated ? (
+                  user?.name?.charAt(0).toUpperCase()
+                ) : (
+                  <User className="h-4 w-4" aria-hidden="true" />
+                )}
               </span>
             )}
           </button>
@@ -140,7 +167,7 @@ export default function Navbar() {
           {menuOpen && (
             <div
               id="account-menu"
-              className="absolute top-[calc(100%+0.5rem)] right-0 z-50 w-64 overflow-hidden rounded-2xl border border-neutral-200 bg-white py-2 shadow-xl animate-fade-in"
+              className="animate-dropdown absolute top-[calc(100%+0.6rem)] right-0 z-50 w-64 overflow-hidden rounded-2xl border border-neutral-200 bg-white py-2 shadow-2xl"
             >
               {isAuthenticated ? (
                 <>
@@ -158,7 +185,7 @@ export default function Navbar() {
                       className="flex items-center gap-3 px-4 py-2.5 text-sm text-neutral-800 hover:bg-neutral-50 md:hidden"
                     >
                       <Home className="h-4 w-4 text-neutral-500" aria-hidden="true" />
-                      Explore stays
+                      Explore homes
                     </Link>
                     <Link
                       to="/trips"
@@ -220,7 +247,7 @@ export default function Navbar() {
                     onClick={() => setMenuOpen(false)}
                     className="block px-4 py-2.5 text-sm text-neutral-700 hover:bg-neutral-50"
                   >
-                    Explore stays
+                    Explore homes
                   </Link>
                 </div>
               )}

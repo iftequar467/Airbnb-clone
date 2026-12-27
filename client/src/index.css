@@ -6,6 +6,7 @@
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --color-brand: #ff385c;
   --color-brand-dark: #e31c5f;
+  --color-brand-deep: #d70466;
   --color-brand-soft: #fff1f3;
   --color-ink: #222222;
   --color-ink-muted: #717171;
@@ -15,12 +16,15 @@
 
 :root {
   color-scheme: light;
+  scroll-padding-top: 9rem;
   --rdp-accent-color: #ff385c;
   --rdp-accent-background-color: #fff1f3;
   --rdp-day-height: 38px;
   --rdp-day-width: 38px;
   --rdp-range_middle-background-color: #fff1f3;
   --rdp-range_middle-color: #222222;
+  --ease-spring: linear(0, 0.45 14%, 1.07 36%, 0.97 56%, 1.01 76%, 1);
+  --ease-airbnb: cubic-bezier(0.2, 0, 0, 1);
 }
 
 html {
@@ -55,33 +59,212 @@ body {
   outline-offset: 2px;
 }
 
-/* Native modal dialog scroll containment & backdrop */
+/* Tactile button press feedback */
+button:not(:disabled) {
+  transition:
+    transform 180ms var(--ease-airbnb),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 200ms var(--ease-airbnb),
+    opacity 180ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):active {
+    transform: scale(0.97);
+  }
+}
+
+/* Airbnb signature gradient brand CTA */
+.btn-brand-gradient {
+  background-image: linear-gradient(90deg, #ff385c 0%, #e61e4d 50%, #d70466 100%);
+  background-size: 160% 100%;
+  background-position: 0% 50%;
+  transition:
+    background-position 320ms var(--ease-airbnb),
+    transform 180ms var(--ease-airbnb),
+    box-shadow 200ms var(--ease-airbnb);
+}
+
+.btn-brand-gradient:hover:not(:disabled) {
+  background-position: 100% 50%;
+  box-shadow: 0 6px 20px rgba(230, 30, 77, 0.3);
+}
+
+/* Scroll-linked header shadow (native CSS where supported) */
+@keyframes headerElevate {
+  from {
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+  to {
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.site-header {
+  transition: box-shadow 240ms var(--ease-airbnb), background-color 240ms ease;
+}
+
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header {
+      animation: headerElevate auto linear both;
+      animation-timeline: scroll(block root);
+      animation-range: 0px 80px;
+    }
+  }
+}
+
+.site-header.is-scrolled {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* Native modal dialog scroll containment, backdrop, & Airbnb slide-up entry */
 dialog:modal {
   overscroll-behavior: contain;
   margin: auto;
   padding: 0;
   border: 0;
   background: transparent;
-  max-inline-size: min(94dvw, 44rem);
-  max-block-size: 90dvh;
+  max-inline-size: min(96dvw, 68rem);
+  max-block-size: 92dvh;
   overflow: visible;
 }
 
 dialog::backdrop {
   background-color: rgba(0, 0, 0, 0.52);
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(3px);
   overflow: hidden;
   overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: dialogSlideUp 280ms var(--ease-airbnb) both;
+  }
+
+  dialog[open]::backdrop {
+    animation: backdropFadeIn 220ms ease-out both;
+  }
+}
+
+@keyframes dialogSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Dropdown pop-in anchored to top-right trigger */
+@keyframes dropdownSpring {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-dropdown {
+  transform-origin: top right;
+  animation: fadeInSimple 150ms ease-out both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-dropdown {
+    animation: dropdownSpring 260ms var(--ease-spring) both;
+  }
+}
+
+/* Search bar morph transition */
+@keyframes searchExpand {
+  from {
+    opacity: 0;
+    transform: scale(0.93) translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-search-expand {
+    transform-origin: top center;
+    animation: searchExpand 260ms var(--ease-spring) both;
+  }
 }
 
 /* Responsive listings grid using intrinsic auto-fill tracks */
 .listings-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: 1.75rem 1.5rem;
+  gap: 2rem 1.5rem;
 }
 
-/* Horizontal scrollbar hiding for category strip */
+/* Horizontal Airbnb-style scroll-snap carousel */
+.carousel-track {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  padding-bottom: 0.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .carousel-track {
+    scroll-behavior: smooth;
+  }
+}
+
+.carousel-slide {
+  flex: 0 0 min(82%, 275px);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 640px) {
+  .carousel-slide {
+    flex: 0 0 calc((100% - 1.25rem) / 2);
+  }
+}
+
+@media (min-width: 768px) {
+  .carousel-slide {
+    flex: 0 0 calc((100% - 2.5rem) / 3);
+  }
+}
+
+@media (min-width: 1024px) {
+  .carousel-slide {
+    flex: 0 0 calc((100% - 3.75rem) / 4);
+  }
+}
+
+@media (min-width: 1280px) {
+  .carousel-slide {
+    flex: 0 0 calc((100% - 5rem) / 5);
+  }
+}
+
+/* Horizontal scrollbar hiding */
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -90,68 +273,60 @@ dialog::backdrop {
   display: none;
 }
 
-/* Custom Leaflet price pill markers */
-.staynest-price-marker {
-  background: transparent;
-  border: none;
+/* Heart wishlist spring burst animation */
+@keyframes heartPop {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.38);
+  }
+  58% {
+    transform: scale(0.88);
+  }
+  80% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
-.staynest-price-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.3rem 0.65rem;
-  border-radius: 9999px;
-  background: #ffffff;
-  color: #222222;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  font-family: var(--font-sans);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
-  transition: transform 150ms ease, background-color 150ms ease, color 150ms ease;
+@keyframes heartRing {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.95);
+  }
 }
 
-.staynest-price-pill:hover,
-.staynest-price-pill.is-active {
-  background: #222222;
-  color: #ffffff;
-  transform: scale(1.08);
-  z-index: 900;
+@media (prefers-reduced-motion: no-preference) {
+  .heart-pop {
+    animation: heartPop 420ms var(--ease-airbnb) both;
+  }
+
+  .heart-ring {
+    animation: heartRing 480ms ease-out forwards;
+  }
 }
 
-.leaflet-container {
-  font-family: var(--font-sans);
-  z-index: 1;
-}
-
-.leaflet-popup-content-wrapper {
-  border-radius: 1rem;
-  padding: 0;
-  overflow: hidden;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
-}
-
-.leaflet-popup-content {
-  margin: 0;
-  width: 240px !important;
-}
-
-/* Multi-line clamp helper */
-.line-clamp-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  line-clamp: 2;
-  overflow: clip;
-}
-
-/* Smooth subtle fade-in */
-@keyframes fadeInUp {
+/* Staggered card & page entry animations */
+@keyframes fadeInSimple {
   from {
     opacity: 0;
-    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cardRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -160,7 +335,22 @@ dialog::backdrop {
 }
 
 .animate-fade-in {
-  animation: fadeInUp 260ms ease-out both;
+  animation: fadeInSimple 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-fade-in {
+    animation: cardRise 360ms var(--ease-airbnb) both;
+  }
+
+  .stagger-card {
+    animation: cardRise 420ms var(--ease-airbnb) both;
+    animation-delay: calc(min(var(--stagger-i, 0), 10) * 45ms);
+  }
+
+  .animate-page-enter {
+    animation: cardRise 320ms var(--ease-airbnb) both;
+  }
 }
 
 /* Skeleton shimmer */
@@ -174,16 +364,91 @@ dialog::backdrop {
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e5e5e5 50%, #f0f0f0 75%);
+  background: linear-gradient(90deg, #f0f0f0 25%, #e6e6e6 50%, #f0f0f0 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
+}
+
+/* Floating bottom "Show map" pill */
+.floating-map-pill {
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+  transition:
+    transform 220ms var(--ease-spring),
+    box-shadow 220ms var(--ease-airbnb),
+    background-color 180ms ease;
+}
+
+.floating-map-pill:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.34);
+}
+
+/* Custom Leaflet price pill markers */
+.staynest-price-marker {
+  background: transparent;
+  border: none;
+}
+
+.staynest-price-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.32rem 0.68rem;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #222222;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  transition:
+    transform 200ms var(--ease-spring),
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 200ms ease;
+}
+
+.staynest-price-pill:hover,
+.staynest-price-pill.is-active {
+  background: #222222;
+  color: #ffffff;
+  transform: scale(1.12);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  z-index: 900;
+}
+
+.leaflet-container {
+  font-family: var(--font-sans);
+  z-index: 1;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 1rem;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+}
+
+.leaflet-popup-content {
+  margin: 0;
+  width: 248px !important;
+}
+
+/* Multi-line clamp helper */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  overflow: clip;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-fade-in,
   .skeleton {
     animation: none;
   }

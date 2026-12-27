@@ -248,7 +248,7 @@ export default function BookingWidget({ listing }) {
         <button
           type="submit"
           disabled={submitting || isOwnListing}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-55"
+          className="btn-brand-gradient inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-55"
         >
           <CalendarCheck className="h-4 w-4" aria-hidden="true" />
           {isOwnListing

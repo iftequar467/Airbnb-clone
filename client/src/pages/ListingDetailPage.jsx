@@ -23,6 +23,8 @@ import BookingWidget from '../components/BookingWidget';
 import ListingMap from '../components/ListingMap';
 import ReviewList from '../components/ReviewList';
 import ErrorState from '../components/ErrorState';
+import PhotoLightbox from '../components/PhotoLightbox';
+import { Images } from 'lucide-react';
 
 export default function ListingDetailPage() {
   const { id } = useParams();
@@ -36,6 +38,7 @@ export default function ListingDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [deletingReviewId, setDeletingReviewId] = useState(null);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
 
   useDocumentTitle(listing ? listing.title : 'Stay details');
 
@@ -182,107 +185,197 @@ export default function ListingDetailPage() {
         </div>
       </div>
 
-      {/* Photo Gallery */}
-      <section aria-label="Property photos">
+      {/* Photo Gallery (click any photo for animated lightbox) */}
+      <section aria-label="Property photos" className="relative">
         {images.length >= 5 ? (
           <div className="grid grid-cols-1 gap-2 overflow-hidden rounded-3xl md:grid-cols-4 md:grid-rows-2">
-            <div className="md:col-span-2 md:row-span-2">
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(0)}
+              className="group block overflow-hidden text-left md:col-span-2 md:row-span-2"
+              aria-label="Open photo 1 fullscreen"
+            >
               <OptimizedImage
                 src={images[0]}
                 alt={`${listing.title} main view`}
                 priority
                 aspectClass="aspect-[4/3] md:aspect-auto md:h-full md:min-h-[420px]"
                 sizes="(max-width: 768px) 100vw, 50vw"
+                className="transition duration-500 group-hover:scale-[1.03]"
               />
-            </div>
+            </button>
             {images.slice(1, 5).map((img, idx) => (
-              <OptimizedImage
+              <button
                 key={idx}
-                src={img}
-                alt={`${listing.title} photo ${idx + 2}`}
-                aspectClass="hidden md:block md:h-[210px]"
-                sizes="25vw"
-              />
+                type="button"
+                onClick={() => setLightboxIndex(idx + 1)}
+                className="group hidden overflow-hidden text-left md:block"
+                aria-label={`Open photo ${idx + 2} fullscreen`}
+              >
+                <OptimizedImage
+                  src={img}
+                  alt={`${listing.title} photo ${idx + 2}`}
+                  aspectClass="h-[210px]"
+                  sizes="25vw"
+                  className="transition duration-500 group-hover:scale-[1.04]"
+                />
+              </button>
             ))}
           </div>
         ) : images.length === 4 ? (
           <div className="grid grid-cols-1 gap-2 overflow-hidden rounded-3xl md:grid-cols-4 md:grid-rows-2">
-            <div className="md:col-span-2 md:row-span-2">
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(0)}
+              className="group block overflow-hidden text-left md:col-span-2 md:row-span-2"
+              aria-label="Open photo 1 fullscreen"
+            >
               <OptimizedImage
                 src={images[0]}
                 alt={`${listing.title} main view`}
                 priority
                 aspectClass="aspect-[4/3] md:aspect-auto md:h-full md:min-h-[420px]"
                 sizes="(max-width: 768px) 100vw, 50vw"
+                className="transition duration-500 group-hover:scale-[1.03]"
               />
-            </div>
-            <div className="hidden md:col-span-2 md:block">
+            </button>
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(1)}
+              className="group hidden overflow-hidden text-left md:col-span-2 md:block"
+              aria-label="Open photo 2 fullscreen"
+            >
               <OptimizedImage
                 src={images[1]}
                 alt={`${listing.title} photo 2`}
                 aspectClass="h-[210px] w-full"
                 sizes="50vw"
+                className="transition duration-500 group-hover:scale-[1.04]"
               />
-            </div>
-            <OptimizedImage
-              src={images[2]}
-              alt={`${listing.title} photo 3`}
-              aspectClass="hidden md:block md:h-[210px]"
-              sizes="25vw"
-            />
-            <OptimizedImage
-              src={images[3]}
-              alt={`${listing.title} photo 4`}
-              aspectClass="hidden md:block md:h-[210px]"
-              sizes="25vw"
-            />
+            </button>
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(2)}
+              className="group hidden overflow-hidden text-left md:block"
+              aria-label="Open photo 3 fullscreen"
+            >
+              <OptimizedImage
+                src={images[2]}
+                alt={`${listing.title} photo 3`}
+                aspectClass="h-[210px]"
+                sizes="25vw"
+                className="transition duration-500 group-hover:scale-[1.04]"
+              />
+            </button>
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(3)}
+              className="group hidden overflow-hidden text-left md:block"
+              aria-label="Open photo 4 fullscreen"
+            >
+              <OptimizedImage
+                src={images[3]}
+                alt={`${listing.title} photo 4`}
+                aspectClass="h-[210px]"
+                sizes="25vw"
+                className="transition duration-500 group-hover:scale-[1.04]"
+              />
+            </button>
           </div>
         ) : images.length === 3 ? (
           <div className="grid grid-cols-1 gap-2 overflow-hidden rounded-3xl md:grid-cols-3 md:grid-rows-2">
-            <div className="md:col-span-2 md:row-span-2">
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(0)}
+              className="group block overflow-hidden text-left md:col-span-2 md:row-span-2"
+              aria-label="Open photo 1 fullscreen"
+            >
               <OptimizedImage
                 src={images[0]}
                 alt={`${listing.title} main view`}
                 priority
                 aspectClass="aspect-[4/3] md:aspect-auto md:h-full md:min-h-[420px]"
                 sizes="(max-width: 768px) 100vw, 66vw"
+                className="transition duration-500 group-hover:scale-[1.03]"
               />
-            </div>
+            </button>
             {images.slice(1, 3).map((img, idx) => (
-              <OptimizedImage
+              <button
                 key={idx}
-                src={img}
-                alt={`${listing.title} photo ${idx + 2}`}
-                aspectClass="hidden md:block md:h-[210px]"
-                sizes="33vw"
-              />
+                type="button"
+                onClick={() => setLightboxIndex(idx + 1)}
+                className="group hidden overflow-hidden text-left md:block"
+                aria-label={`Open photo ${idx + 2} fullscreen`}
+              >
+                <OptimizedImage
+                  src={img}
+                  alt={`${listing.title} photo ${idx + 2}`}
+                  aspectClass="h-[210px]"
+                  sizes="33vw"
+                  className="transition duration-500 group-hover:scale-[1.04]"
+                />
+              </button>
             ))}
           </div>
         ) : images.length === 2 ? (
           <div className="grid grid-cols-1 gap-2 overflow-hidden rounded-3xl md:grid-cols-2">
             {images.map((img, idx) => (
-              <OptimizedImage
+              <button
                 key={idx}
-                src={img}
-                alt={`${listing.title} photo ${idx + 1}`}
-                priority={idx === 0}
-                aspectClass="aspect-[4/3] md:h-[380px]"
-                sizes="(max-width: 768px) 100vw, 50vw"
-              />
+                type="button"
+                onClick={() => setLightboxIndex(idx)}
+                className="group block overflow-hidden text-left"
+                aria-label={`Open photo ${idx + 1} fullscreen`}
+              >
+                <OptimizedImage
+                  src={img}
+                  alt={`${listing.title} photo ${idx + 1}`}
+                  priority={idx === 0}
+                  aspectClass="aspect-[4/3] md:h-[380px]"
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="transition duration-500 group-hover:scale-[1.03]"
+                />
+              </button>
             ))}
           </div>
         ) : (
-          <div className="overflow-hidden rounded-3xl">
+          <button
+            type="button"
+            onClick={() => setLightboxIndex(0)}
+            className="group block w-full overflow-hidden rounded-3xl text-left"
+            aria-label="Open photo fullscreen"
+          >
             <OptimizedImage
               src={images[0]}
               alt={listing.title}
               priority
               aspectClass="aspect-[16/9] max-h-[480px] w-full"
               sizes="100vw"
+              className="transition duration-500 group-hover:scale-[1.03]"
             />
-          </div>
+          </button>
+        )}
+
+        {images.length > 1 && (
+          <button
+            type="button"
+            onClick={() => setLightboxIndex(0)}
+            className="absolute right-4 bottom-4 inline-flex items-center gap-2 rounded-xl border border-neutral-900 bg-white/95 px-3.5 py-2 text-xs font-bold text-neutral-900 shadow-md backdrop-blur-xs transition hover:bg-neutral-50"
+          >
+            <Images className="h-4 w-4" aria-hidden="true" />
+            Show all {images.length} photos
+          </button>
         )}
       </section>
+
+      <PhotoLightbox
+        open={lightboxIndex !== null}
+        images={images}
+        index={lightboxIndex ?? 0}
+        title={listing.title}
+        onChangeIndex={setLightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+      />
 
       {/* Main Content + Sticky Booking Sidebar */}
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.45fr_1fr] lg:items-start">

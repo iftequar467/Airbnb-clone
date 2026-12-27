@@ -223,7 +223,7 @@ export default function FilterBar({ open, filters, onClose, onApply }) {
           </button>
           <button
             type="submit"
-            className="rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-dark"
+            className="btn-brand-gradient rounded-full px-6 py-2.5 text-sm font-semibold text-white shadow-sm"
           >
             Apply filters
           </button>
