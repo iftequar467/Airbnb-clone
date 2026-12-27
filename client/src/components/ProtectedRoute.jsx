@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function ProtectedRoute({ children, requireRole }) {
@@ -28,12 +28,12 @@ export default function ProtectedRoute({ children, requireRole }) {
           Your current account is registered as a <strong>{user?.role}</strong>. Sign in with a host
           account to manage properties and view host reservations.
         </p>
-        <a
-          href="/"
+        <Link
+          to="/"
           className="mt-6 inline-block rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800"
         >
           Back to stays
-        </a>
+        </Link>
       </div>
     );
   }
