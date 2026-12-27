@@ -1,0 +1,190 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@import "react-day-picker/style.css";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-brand: #ff385c;
+  --color-brand-dark: #e31c5f;
+  --color-brand-soft: #fff1f3;
+  --color-ink: #222222;
+  --color-ink-muted: #717171;
+  --color-line: #ebebeb;
+  --color-surface: #f7f7f7;
+}
+
+:root {
+  color-scheme: light;
+  --rdp-accent-color: #ff385c;
+  --rdp-accent-background-color: #fff1f3;
+  --rdp-day-height: 38px;
+  --rdp-day-width: 38px;
+  --rdp-range_middle-background-color: #fff1f3;
+  --rdp-range_middle-color: #222222;
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #ffffff;
+  color: #222222;
+  min-block-size: 100dvh;
+  overflow-x: clip;
+}
+
+/* Visually hidden utility (visible when focused, e.g., skip link) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Accessible high-contrast focus indicator */
+:where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #222222;
+  outline-offset: 2px;
+}
+
+/* Native modal dialog scroll containment & backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-inline-size: min(94dvw, 44rem);
+  max-block-size: 90dvh;
+  overflow: visible;
+}
+
+dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Responsive listings grid using intrinsic auto-fill tracks */
+.listings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 1.75rem 1.5rem;
+}
+
+/* Horizontal scrollbar hiding for category strip */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Custom Leaflet price pill markers */
+.staynest-price-marker {
+  background: transparent;
+  border: none;
+}
+
+.staynest-price-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem 0.65rem;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #222222;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  transition: transform 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.staynest-price-pill:hover,
+.staynest-price-pill.is-active {
+  background: #222222;
+  color: #ffffff;
+  transform: scale(1.08);
+  z-index: 900;
+}
+
+.leaflet-container {
+  font-family: var(--font-sans);
+  z-index: 1;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 1rem;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+}
+
+.leaflet-popup-content {
+  margin: 0;
+  width: 240px !important;
+}
+
+/* Multi-line clamp helper */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  overflow: clip;
+}
+
+/* Smooth subtle fade-in */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeInUp 260ms ease-out both;
+}
+
+/* Skeleton shimmer */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e5e5e5 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-fade-in,
+  .skeleton {
+    animation: none;
+  }
+}
