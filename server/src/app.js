@@ -4,7 +4,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 const { env } = require('./config/env');
-const { getDbStatus } = require('./config/db');
+const { connectDB, getDbStatus } = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const listingRoutes = require('./routes/listingRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
@@ -66,7 +66,58 @@ const authLimiter = rateLimit({
   },
 });
 
-app.get('/api/health', (_req, res) => {
+// Ensure MongoDB connects lazily in serverless environments (e.g., Vercel Functions)
+const ensureDbConnected = async (req, _res, next) => {
+  if (env.isTest || getDbStatus() === 'connected') {
+    return next();
+  }
+  if (!env.mongoUri) {
+    return next(new ApiError(500, 'MONGO_URI is not configured on the server.'));
+  }
+  try {
+    await connectDB(env.mongoUri);
+    return next();
+  } catch (err) {
+    return next(
+      new ApiError(503, `Database connection unavailable: ${err.message}`)
+    );
+  }
+};
+
+app.get('/', async (_req, res) => {
+  if (!env.isTest && env.mongoUri && getDbStatus() !== 'connected') {
+    try {
+      await connectDB(env.mongoUri);
+    } catch {
+      // Report current database status truthfully in payload below
+    }
+  }
+  res.status(200).json({
+    success: true,
+    data: {
+      service: 'staynest-api',
+      status: 'ok',
+      database: getDbStatus(),
+      health: '/api/health',
+      endpoints: [
+        '/api/auth',
+        '/api/listings',
+        '/api/bookings',
+        '/api/reviews',
+        '/api/wishlists',
+      ],
+    },
+  });
+});
+
+app.get('/api/health', async (_req, res) => {
+  if (!env.isTest && env.mongoUri && getDbStatus() !== 'connected') {
+    try {
+      await connectDB(env.mongoUri);
+    } catch {
+      // Report disconnected status truthfully
+    }
+  }
   res.status(200).json({
     success: true,
     data: {
@@ -78,11 +129,11 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-app.use('/api/auth', authLimiter, authRoutes);
-app.use('/api/listings', listingRoutes);
-app.use('/api/bookings', bookingRoutes);
-app.use('/api/reviews', reviewRoutes);
-app.use('/api/wishlists', wishlistRoutes);
+app.use('/api/auth', authLimiter, ensureDbConnected, authRoutes);
+app.use('/api/listings', ensureDbConnected, listingRoutes);
+app.use('/api/bookings', ensureDbConnected, bookingRoutes);
+app.use('/api/reviews', ensureDbConnected, reviewRoutes);
+app.use('/api/wishlists', ensureDbConnected, wishlistRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

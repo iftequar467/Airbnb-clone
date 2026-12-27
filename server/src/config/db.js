@@ -1,14 +1,30 @@
 const mongoose = require('mongoose');
 
+let cachedPromise = null;
+
 async function connectDB(mongoUri) {
-  mongoose.set('strictQuery', true);
-  const connection = await mongoose.connect(mongoUri, {
-    serverSelectionTimeoutMS: 10000,
-  });
-  return connection;
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+
+  if (!cachedPromise) {
+    mongoose.set('strictQuery', true);
+    cachedPromise = mongoose
+      .connect(mongoUri, {
+        serverSelectionTimeoutMS: 10000,
+      })
+      .then((conn) => conn)
+      .catch((err) => {
+        cachedPromise = null;
+        throw err;
+      });
+  }
+
+  return cachedPromise;
 }
 
 async function disconnectDB() {
+  cachedPromise = null;
   if (mongoose.connection.readyState !== 0) {
     await mongoose.disconnect();
   }
