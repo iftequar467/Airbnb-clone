@@ -1,0 +1,197 @@
+{
+  "info": {
+    "name": "StayNest Airbnb Clone API",
+    "description": "Postman collection covering Auth, Listings CRUD/Search, Bookings (with overlap conflict checks), Reviews aggregation, and Wishlists.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "listingId", "value": "" },
+    { "key": "bookingId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET Health Check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST Register Host",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sample Host\",\n  \"email\": \"samplehost@example.com\",\n  \"password\": \"Pass@1234\",\n  \"role\": \"host\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "POST Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.token) pm.collectionVariables.set('token', json.data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"host@staynest.demo\",\n  \"password\": \"Demo@1234\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "GET Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listings",
+      "item": [
+        {
+          "name": "GET Search Listings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/listings?q=Goa&guests=2&sort=rating_desc"
+          }
+        },
+        {
+          "name": "GET Listing Detail",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/listings/{{listingId}}"
+          }
+        },
+        {
+          "name": "GET Listing Availability",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/listings/{{listingId}}/availability"
+          }
+        },
+        {
+          "name": "POST Create Listing (Host)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Seaside Studio Escape\",\n  \"description\": \"Bright coastal studio with private balcony, fast Wi-Fi, and easy beach access.\",\n  \"category\": \"Beachfront\",\n  \"propertyType\": \"Studio\",\n  \"pricePerNight\": 125,\n  \"cleaningFee\": 20,\n  \"maxGuests\": 2,\n  \"bedrooms\": 1,\n  \"beds\": 1,\n  \"bathrooms\": 1,\n  \"address\": \"10 Ocean Walk\",\n  \"city\": \"Goa\",\n  \"country\": \"India\",\n  \"lat\": 15.55,\n  \"lng\": 73.75,\n  \"amenities\": [\"Wi-Fi\", \"Air conditioning\"],\n  \"images\": [\"https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1200&q=80\"]\n}"
+            },
+            "url": "{{baseUrl}}/listings"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "POST Create Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listingId\": \"{{listingId}}\",\n  \"checkIn\": \"2027-03-10\",\n  \"checkOut\": \"2027-03-14\",\n  \"guests\": 2\n}"
+            },
+            "url": "{{baseUrl}}/bookings"
+          }
+        },
+        {
+          "name": "GET My Bookings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/bookings/mine"
+          }
+        },
+        {
+          "name": "GET Host Bookings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/bookings/host"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
+        {
+          "name": "GET Listing Reviews",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/listings/{{listingId}}/reviews"
+          }
+        },
+        {
+          "name": "POST Create Review",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"rating\": 5,\n  \"comment\": \"Spotless home, smooth check-in, and incredible neighborhood views.\"\n}"
+            },
+            "url": "{{baseUrl}}/listings/{{listingId}}/reviews"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wishlists",
+      "item": [
+        {
+          "name": "GET Wishlist",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/wishlists"
+          }
+        },
+        {
+          "name": "POST Toggle Wishlist",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/wishlists/{{listingId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

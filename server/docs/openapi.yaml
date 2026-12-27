@@ -1,0 +1,302 @@
+openapi: 3.0.3
+info:
+  title: StayNest API (Airbnb Clone)
+  version: 1.0.0
+  description: REST API for listings, search/filtering, JWT auth, transactional booking overlap prevention, completed-stay reviews with aggregation, and wishlists.
+servers:
+  - url: http://localhost:5000/api
+    description: Local development server
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ApiError:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+    User:
+      type: object
+      properties:
+        _id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [guest, host]
+        bio:
+          type: string
+        avatar:
+          type: string
+    ListingInput:
+      type: object
+      required: [title, description, category, pricePerNight, maxGuests, address, city, country, lat, lng, images]
+      properties:
+        title: { type: string }
+        description: { type: string }
+        category: { type: string }
+        propertyType: { type: string }
+        pricePerNight: { type: number }
+        cleaningFee: { type: number }
+        maxGuests: { type: integer }
+        bedrooms: { type: integer }
+        beds: { type: integer }
+        bathrooms: { type: number }
+        address: { type: string }
+        city: { type: string }
+        state: { type: string }
+        country: { type: string }
+        lat: { type: number }
+        lng: { type: number }
+        amenities:
+          type: array
+          items: { type: string }
+        images:
+          type: array
+          items: { type: string, format: uri }
+    BookingInput:
+      type: object
+      required: [listingId, checkIn, checkOut, guests]
+      properties:
+        listingId: { type: string }
+        checkIn: { type: string, format: date }
+        checkOut: { type: string, format: date }
+        guests: { type: integer, minimum: 1 }
+        specialRequests: { type: string }
+    ReviewInput:
+      type: object
+      required: [bookingId, rating, comment]
+      properties:
+        bookingId: { type: string }
+        rating: { type: number, minimum: 1, maximum: 5 }
+        comment: { type: string }
+        ratings:
+          type: object
+          properties:
+            cleanliness: { type: number }
+            accuracy: { type: number }
+            communication: { type: number }
+            location: { type: number }
+            value: { type: number }
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200': { description: API and database health status }
+  /auth/register:
+    post:
+      summary: Register a guest or host account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 6 }
+                role: { type: string, enum: [guest, host] }
+      responses:
+        '201': { description: Account created with JWT token }
+        '400': { description: Validation error }
+        '409': { description: Email already registered }
+  /auth/login:
+    post:
+      summary: Sign in with email and password
+      responses:
+        '200': { description: Authenticated with JWT token }
+        '401': { description: Invalid credentials }
+  /auth/me:
+    get:
+      summary: Get current authenticated user profile
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Current user }
+        '401': { description: Missing or invalid token }
+  /auth/profile:
+    patch:
+      summary: Update current user profile
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Updated profile }
+  /listings:
+    get:
+      summary: Search and filter listings
+      parameters:
+        - { in: query, name: q, schema: { type: string } }
+        - { in: query, name: category, schema: { type: string } }
+        - { in: query, name: minPrice, schema: { type: number } }
+        - { in: query, name: maxPrice, schema: { type: number } }
+        - { in: query, name: guests, schema: { type: integer } }
+        - { in: query, name: amenities, schema: { type: string } }
+        - { in: query, name: checkIn, schema: { type: string, format: date } }
+        - { in: query, name: checkOut, schema: { type: string, format: date } }
+        - { in: query, name: bounds, schema: { type: string, description: "swLat,swLng,neLat,neLng" } }
+        - { in: query, name: sort, schema: { type: string, enum: [newest, price_asc, price_desc, rating_desc] } }
+        - { in: query, name: page, schema: { type: integer } }
+        - { in: query, name: limit, schema: { type: integer } }
+      responses:
+        '200': { description: Paginated listings }
+    post:
+      summary: Create a listing (host only)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ListingInput' }
+      responses:
+        '201': { description: Listing created }
+        '403': { description: Guest role denied }
+  /listings/meta:
+    get:
+      summary: Get categories, property types, and amenities lists
+      responses:
+        '200': { description: Metadata lists }
+  /listings/mine:
+    get:
+      summary: List properties owned by the authenticated host with booking metrics
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Host listings }
+  /listings/{id}:
+    get:
+      summary: Get listing detail
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Listing detail }
+        '400': { description: Invalid ObjectId }
+        '404': { description: Listing not found }
+    patch:
+      summary: Update listing (owner host only)
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Updated listing }
+        '403': { description: Not listing owner }
+    delete:
+      summary: Delete listing (owner host only, blocked if active bookings exist)
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Deleted }
+        '409': { description: Active bookings prevent deletion }
+  /listings/{id}/availability:
+    get:
+      summary: Get booked date ranges for a listing (no guest PII)
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Booked ranges }
+  /listings/{id}/reviews:
+    get:
+      summary: List reviews and aggregated rating breakdown for a listing
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Reviews and summary }
+    post:
+      summary: Create a review for a completed stay
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewInput' }
+      responses:
+        '201': { description: Review created and listing rating updated }
+        '400': { description: Stay not completed or mismatched listing }
+        '409': { description: Duplicate review for booking }
+  /bookings:
+    post:
+      summary: Create a reservation with atomic overlap validation
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BookingInput' }
+      responses:
+        '201': { description: Booking confirmed }
+        '400': { description: Invalid dates or guest count }
+        '409': { description: Overlapping reservation conflict }
+  /bookings/mine:
+    get:
+      summary: Get authenticated user's guest bookings
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Guest bookings }
+  /bookings/host:
+    get:
+      summary: Get reservations across the host's listings with revenue summary
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Host bookings and summary }
+  /bookings/{id}:
+    get:
+      summary: Get a single booking (guest or host only)
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Booking detail }
+        '403': { description: Forbidden }
+  /bookings/{id}/status:
+    patch:
+      summary: Update booking status (guest cancel; host confirm/complete/cancel)
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Status updated }
+        '400': { description: Invalid status transition }
+  /reviews/{id}:
+    patch:
+      summary: Update own review and recalculate listing aggregation
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Updated review }
+    delete:
+      summary: Delete own review and recalculate listing aggregation
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Deleted }
+  /wishlists:
+    get:
+      summary: Get current user's saved listings
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Saved listings }
+  /wishlists/{listingId}:
+    post:
+      summary: Toggle listing in current user's wishlist
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: listingId, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Updated wishlist state }
+    delete:
+      summary: Remove listing from current user's wishlist
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: listingId, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Removed }
