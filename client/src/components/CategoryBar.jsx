@@ -44,13 +44,14 @@ export default function CategoryBar({
         aria-label="Filter by stay category"
         className="no-scrollbar flex items-center gap-6 overflow-x-auto pb-1"
       >
-        {CATEGORY_ITEMS.map(({ key, label, icon: Icon }) => {
-          const isActive = (selectedCategory || 'All') === key;
+        {CATEGORY_ITEMS.map((item) => {
+          const isActive = (selectedCategory || 'All') === item.key;
+          const IconComponent = item.icon;
           return (
             <button
-              key={key}
+              key={item.key}
               type="button"
-              onClick={() => onSelectCategory(key)}
+              onClick={() => onSelectCategory(item.key)}
               aria-pressed={isActive}
               className={`group flex shrink-0 flex-col items-center gap-1.5 border-b-2 pb-2 text-xs font-medium transition ${
                 isActive
@@ -58,8 +59,8 @@ export default function CategoryBar({
                   : 'border-transparent text-neutral-500 hover:border-neutral-300 hover:text-neutral-800'
               }`}
             >
-              <Icon className="h-5 w-5" aria-hidden="true" />
-              <span className="whitespace-nowrap">{label}</span>
+              <IconComponent className="h-5 w-5" aria-hidden="true" />
+              <span className="whitespace-nowrap">{item.label}</span>
             </button>
           );
         })}
