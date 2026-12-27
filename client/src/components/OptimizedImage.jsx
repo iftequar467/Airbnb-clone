@@ -8,7 +8,7 @@ function buildUnsplashUrl(src, width) {
     url.searchParams.set('auto', 'format');
     url.searchParams.set('fit', 'crop');
     url.searchParams.set('w', String(width));
-    url.searchParams.set('q', '78');
+    url.searchParams.set('q', '72');
     return url.toString();
   } catch {
     return src;
@@ -29,9 +29,9 @@ export default function OptimizedImage({
   const [failed, setFailed] = useState(false);
 
   const isUnsplash = typeof src === 'string' && src.includes('images.unsplash.com');
-  const resolvedSrc = isUnsplash ? buildUnsplashUrl(src, priority ? 1200 : 720) : src;
+  const resolvedSrc = isUnsplash ? buildUnsplashUrl(src, priority ? 960 : 540) : src;
   const srcSet = isUnsplash
-    ? `${buildUnsplashUrl(src, 480)} 480w, ${buildUnsplashUrl(src, 720)} 720w, ${buildUnsplashUrl(src, 1200)} 1200w`
+    ? `${buildUnsplashUrl(src, 400)} 400w, ${buildUnsplashUrl(src, 600)} 600w, ${buildUnsplashUrl(src, 960)} 960w`
     : undefined;
 
   if (!src || failed) {

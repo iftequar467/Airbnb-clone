@@ -115,16 +115,24 @@ const getListings = asyncHandler(async (req, res) => {
   const skip = (pageNumber - 1) * limitNumber;
   const sortCriteria = SORT_MAP[sort] || SORT_MAP.newest;
 
-  const [listings, total] = await Promise.all([
-    Listing.find(filter)
-      .populate('host', 'name avatar')
-      .sort(sortCriteria)
-      .skip(skip)
-      .limit(limitNumber)
-      .lean(),
-    Listing.countDocuments(filter),
-  ]);
+  const listProjection =
+    'title category propertyType pricePerNight cleaningFee maxGuests bedrooms beds bathrooms city state country lat lng images averageRating reviewCount host createdAt';
 
+  const listings = await Listing.find(filter)
+    .select(listProjection)
+    .populate('host', 'name avatar')
+    .sort(sortCriteria)
+    .skip(skip)
+    .limit(limitNumber)
+    .lean();
+
+  // Avoid an extra Atlas round trip when the first page already holds all matching results
+  const total =
+    pageNumber === 1 && listings.length < limitNumber
+      ? listings.length
+      : await Listing.countDocuments(filter);
+
+  res.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
   res.status(200).json({
     success: true,
     data: listings,
@@ -138,6 +146,7 @@ const getListings = asyncHandler(async (req, res) => {
 });
 
 const getListingMeta = (_req, res) => {
+  res.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
   res.status(200).json({
     success: true,
     data: {
@@ -203,6 +212,7 @@ const getListingById = asyncHandler(async (req, res) => {
     throw new ApiError(404, 'Listing not found.');
   }
 
+  res.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
   res.status(200).json({
     success: true,
     data: listing,
@@ -210,11 +220,6 @@ const getListingById = asyncHandler(async (req, res) => {
 });
 
 const getListingAvailability = asyncHandler(async (req, res) => {
-  const listing = await Listing.findById(req.params.id).select('_id').lean();
-  if (!listing) {
-    throw new ApiError(404, 'Listing not found.');
-  }
-
   const activeBookings = await Booking.find({
     listing: req.params.id,
     status: { $in: ['pending', 'confirmed'] },
@@ -223,11 +228,19 @@ const getListingAvailability = asyncHandler(async (req, res) => {
     .sort({ checkIn: 1 })
     .lean();
 
+  if (activeBookings.length === 0) {
+    const exists = await Listing.exists({ _id: req.params.id });
+    if (!exists) {
+      throw new ApiError(404, 'Listing not found.');
+    }
+  }
+
   const bookedRanges = activeBookings.map((booking) => ({
     checkIn: formatDateISO(booking.checkIn),
     checkOut: formatDateISO(booking.checkOut),
   }));
 
+  res.set('Cache-Control', 'private, no-store');
   res.status(200).json({
     success: true,
     data: {

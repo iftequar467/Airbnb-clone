@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Heart, ChevronLeft, ChevronRight } from 'lucide-react';
 import OptimizedImage from './OptimizedImage';
@@ -6,6 +6,8 @@ import StarRating from './StarRating';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { getApiErrorMessage } from '../services/api';
+import { listingService } from '../services/listingService';
+import { reviewService } from '../services/reviewService';
 import { formatINR } from '../utils/currency';
 
 export default function ListingCard({ listing, priority = false, onHover, compact = false }) {
@@ -15,6 +17,15 @@ export default function ListingCard({ listing, priority = false, onHover, compac
   const [imageIndex, setImageIndex] = useState(0);
   const [saving, setSaving] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
+  const prefetchedRef = useRef(false);
+
+  const prefetchDetail = () => {
+    if (prefetchedRef.current) return;
+    prefetchedRef.current = true;
+    listingService.getListingById(listing._id).catch(() => {});
+    reviewService.getListingReviews(listing._id).catch(() => {});
+    listingService.getAvailability(listing._id).catch(() => {});
+  };
 
   const images = listing.images?.length ? listing.images : [''];
   const isSaved = wishlistIds.has(listing._id);
@@ -31,10 +42,11 @@ export default function ListingCard({ listing, priority = false, onHover, compac
     }
 
     if (saving) return;
+    const optimisticNext = !isSaved;
+    if (optimisticNext) setBurstKey((k) => k + 1);
     setSaving(true);
     try {
       const saved = await toggleWishlist(listing._id);
-      if (saved) setBurstKey((k) => k + 1);
       showToast(saved ? 'Saved to wishlists.' : 'Removed from wishlists.', 'info');
     } catch (error) {
       showToast(getApiErrorMessage(error, 'Could not update wishlist.'), 'error');
@@ -52,7 +64,11 @@ export default function ListingCard({ listing, priority = false, onHover, compac
   return (
     <article
       className="group flex flex-col"
-      onMouseEnter={() => onHover?.(listing._id)}
+      onMouseEnter={() => {
+        onHover?.(listing._id);
+        prefetchDetail();
+      }}
+      onFocusCapture={prefetchDetail}
       onMouseLeave={() => onHover?.(null)}
     >
       <Link to={`/listings/${listing._id}`} className="block space-y-2.5">

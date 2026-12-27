@@ -29,34 +29,42 @@ function rangeOverlapsBooked(range, bookedIntervals) {
   );
 }
 
-export default function BookingWidget({ listing }) {
+export default function BookingWidget({ listing, initialBookedRanges = null }) {
   const { user, isAuthenticated } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
-  const [bookedRanges, setBookedRanges] = useState([]);
-  const [availabilityLoading, setAvailabilityLoading] = useState(true);
+  const [bookedRanges, setBookedRanges] = useState(initialBookedRanges || []);
+  const [availabilityLoading, setAvailabilityLoading] = useState(initialBookedRanges === null);
   const [range, setRange] = useState({ from: undefined, to: undefined });
   const [guests, setGuests] = useState(1);
   const [specialRequests, setSpecialRequests] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const loadAvailability = useCallback(async () => {
-    setAvailabilityLoading(true);
-    try {
-      const result = await listingService.getAvailability(listing._id);
-      setBookedRanges(result.bookedRanges || []);
-    } catch {
-      setBookedRanges([]);
-    } finally {
-      setAvailabilityLoading(false);
-    }
-  }, [listing._id]);
+  const loadAvailability = useCallback(
+    async (force = false) => {
+      setAvailabilityLoading(true);
+      try {
+        const result = await listingService.getAvailability(listing._id, { force });
+        setBookedRanges(result.bookedRanges || []);
+      } catch {
+        setBookedRanges([]);
+      } finally {
+        setAvailabilityLoading(false);
+      }
+    },
+    [listing._id]
+  );
 
   useEffect(() => {
+    if (initialBookedRanges !== null) {
+      setBookedRanges(initialBookedRanges);
+      setAvailabilityLoading(false);
+      return;
+    }
     loadAvailability();
-  }, [loadAvailability]);
+  }, [initialBookedRanges, loadAvailability]);
 
   const bookedIntervals = useMemo(
     () =>
@@ -138,13 +146,13 @@ export default function BookingWidget({ listing }) {
         specialRequests: specialRequests.trim(),
       });
       showToast('Reservation confirmed! View your stay in Trips.', 'success');
-      await loadAvailability();
+      await loadAvailability(true);
       navigate('/trips');
     } catch (error) {
       const msg = getApiErrorMessage(error, 'Could not complete reservation.');
       setErrorMsg(msg);
       if (error?.response?.status === 409) {
-        await loadAvailability();
+        await loadAvailability(true);
       }
     } finally {
       setSubmitting(false);

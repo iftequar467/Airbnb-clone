@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useCallback, useMemo } 
 import { authService } from '../services/authService';
 import { wishlistService } from '../services/wishlistService';
 import { getStoredToken, setStoredToken } from '../services/api';
+import { clearAllCache } from '../utils/apiCache';
 
 const AuthContext = createContext(null);
 
@@ -49,6 +50,7 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(
     async (credentials) => {
+      clearAllCache();
       const result = await authService.login(credentials);
       setStoredToken(result.token);
       setUser(result.user);
@@ -60,6 +62,7 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(
     async (payload) => {
+      clearAllCache();
       const result = await authService.register(payload);
       setStoredToken(result.token);
       setUser(result.user);
@@ -70,13 +73,23 @@ export function AuthProvider({ children }) {
   );
 
   const logout = useCallback(() => {
+    clearAllCache();
     setStoredToken(null);
     setUser(null);
     setWishlistIds(new Set());
   }, []);
 
-  const toggleWishlist = useCallback(
-    async (listingId) => {
+  const toggleWishlist = useCallback(async (listingId) => {
+    let wasSaved = false;
+    setWishlistIds((prev) => {
+      const next = new Set(prev);
+      wasSaved = next.has(listingId);
+      if (wasSaved) next.delete(listingId);
+      else next.add(listingId);
+      return next;
+    });
+
+    try {
       const result = await wishlistService.toggleWishlist(listingId);
       setWishlistIds((prev) => {
         const next = new Set(prev);
@@ -85,9 +98,17 @@ export function AuthProvider({ children }) {
         return next;
       });
       return result.saved;
-    },
-    []
-  );
+    } catch (err) {
+      // Revert optimistic update on failure
+      setWishlistIds((prev) => {
+        const next = new Set(prev);
+        if (wasSaved) next.add(listingId);
+        else next.delete(listingId);
+        return next;
+      });
+      throw err;
+    }
+  }, []);
 
   const value = useMemo(
     () => ({

@@ -30,6 +30,7 @@ const getListingReviews = asyncHandler(async (req, res) => {
     Review.countDocuments({ listing: req.params.id }),
   ]);
 
+  res.set('Cache-Control', 'public, s-maxage=45, stale-while-revalidate=180');
   res.status(200).json({
     success: true,
     data: {

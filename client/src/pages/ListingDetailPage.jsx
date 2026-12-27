@@ -35,6 +35,7 @@ export default function ListingDetailPage() {
   const [listing, setListing] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [reviewSummary, setReviewSummary] = useState(null);
+  const [bookedRanges, setBookedRanges] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [deletingReviewId, setDeletingReviewId] = useState(null);
@@ -46,13 +47,15 @@ export default function ListingDetailPage() {
     setLoading(true);
     setError('');
     try {
-      const [listingData, reviewsRes] = await Promise.all([
+      const [listingData, reviewsRes, availabilityRes] = await Promise.all([
         listingService.getListingById(id),
         reviewService.getListingReviews(id),
+        listingService.getAvailability(id).catch(() => ({ bookedRanges: [] })),
       ]);
       setListing(listingData);
       setReviews(reviewsRes.data?.reviews || []);
       setReviewSummary(reviewsRes.data?.summary || null);
+      setBookedRanges(availabilityRes?.bookedRanges || []);
     } catch (err) {
       setError(getApiErrorMessage(err, 'Could not load this listing.'));
     } finally {
@@ -459,7 +462,7 @@ export default function ListingDetailPage() {
           )}
         </div>
 
-        <BookingWidget listing={listing} />
+        <BookingWidget listing={listing} initialBookedRanges={bookedRanges} />
       </div>
 
       {/* Reviews */}

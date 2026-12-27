@@ -11,7 +11,10 @@ async function connectDB(mongoUri) {
     mongoose.set('strictQuery', true);
     cachedPromise = mongoose
       .connect(mongoUri, {
-        serverSelectionTimeoutMS: 10000,
+        serverSelectionTimeoutMS: 8000,
+        socketTimeoutMS: 20000,
+        maxPoolSize: 5,
+        family: 4,
       })
       .then((conn) => conn)
       .catch((err) => {

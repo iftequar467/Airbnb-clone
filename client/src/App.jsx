@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
@@ -5,13 +6,28 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import HomePage from './pages/HomePage';
-import ListingDetailPage from './pages/ListingDetailPage';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import TripsPage from './pages/TripsPage';
-import WishlistsPage from './pages/WishlistsPage';
-import HostDashboardPage from './pages/HostDashboardPage';
-import NotFoundPage from './pages/NotFoundPage';
+
+const ListingDetailPage = lazy(() => import('./pages/ListingDetailPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const TripsPage = lazy(() => import('./pages/TripsPage'));
+const WishlistsPage = lazy(() => import('./pages/WishlistsPage'));
+const HostDashboardPage = lazy(() => import('./pages/HostDashboardPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+
+function RouteFallback() {
+  return (
+    <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8" aria-busy="true">
+      <div className="h-8 w-1/3 rounded skeleton" />
+      <div className="h-72 w-full rounded-3xl skeleton" />
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="h-44 rounded-2xl skeleton" />
+        <div className="h-44 rounded-2xl skeleton" />
+        <div className="h-44 rounded-2xl skeleton" />
+      </div>
+    </main>
+  );
+}
 
 export default function App() {
   return (
@@ -21,37 +37,39 @@ export default function App() {
           <div className="flex min-h-dvh flex-col bg-white">
             <Navbar />
             <div className="flex-1">
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/listings/:id" element={<ListingDetailPage />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                <Route
-                  path="/trips"
-                  element={
-                    <ProtectedRoute>
-                      <TripsPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/wishlists"
-                  element={
-                    <ProtectedRoute>
-                      <WishlistsPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/host"
-                  element={
-                    <ProtectedRoute requireRole="host">
-                      <HostDashboardPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route path="*" element={<NotFoundPage />} />
-              </Routes>
+              <Suspense fallback={<RouteFallback />}>
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/listings/:id" element={<ListingDetailPage />} />
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/register" element={<RegisterPage />} />
+                  <Route
+                    path="/trips"
+                    element={
+                      <ProtectedRoute>
+                        <TripsPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/wishlists"
+                    element={
+                      <ProtectedRoute>
+                        <WishlistsPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/host"
+                    element={
+                      <ProtectedRoute requireRole="host">
+                        <HostDashboardPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route path="*" element={<NotFoundPage />} />
+                </Routes>
+              </Suspense>
             </div>
             <Footer />
           </div>

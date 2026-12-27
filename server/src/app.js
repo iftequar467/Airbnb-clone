@@ -129,11 +129,16 @@ app.get('/api/health', async (_req, res) => {
   });
 });
 
-app.use('/api/auth', authLimiter, ensureDbConnected, authRoutes);
+const noStore = (_req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  next();
+};
+
+app.use('/api/auth', noStore, authLimiter, ensureDbConnected, authRoutes);
 app.use('/api/listings', ensureDbConnected, listingRoutes);
-app.use('/api/bookings', ensureDbConnected, bookingRoutes);
+app.use('/api/bookings', noStore, ensureDbConnected, bookingRoutes);
 app.use('/api/reviews', ensureDbConnected, reviewRoutes);
-app.use('/api/wishlists', ensureDbConnected, wishlistRoutes);
+app.use('/api/wishlists', noStore, ensureDbConnected, wishlistRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

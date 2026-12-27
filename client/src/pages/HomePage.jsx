@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import { Map as MapIcon, List as ListIcon } from 'lucide-react';
 import { listingService } from '../services/listingService';
 import { getApiErrorMessage } from '../services/api';
@@ -9,10 +9,11 @@ import CategoryBar from '../components/CategoryBar';
 import FilterBar from '../components/FilterBar';
 import ListingCard from '../components/ListingCard';
 import ListingCarousel from '../components/ListingCarousel';
-import ListingMap from '../components/ListingMap';
 import ListingSkeleton from '../components/ListingSkeleton';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
+
+const ListingMap = lazy(() => import('../components/ListingMap'));
 
 const DEFAULT_FILTERS = {
   minPrice: '',
@@ -202,11 +203,17 @@ export default function HomePage() {
               </div>
             </div>
             <div className="order-1 lg:order-2 lg:sticky lg:top-24 lg:self-start">
-              <ListingMap
-                listings={listings}
-                activeListingId={activeListingId}
-                heightClass="h-[360px] lg:h-[calc(100dvh-8.5rem)]"
-              />
+              <Suspense
+                fallback={
+                  <div className="h-[360px] w-full rounded-2xl skeleton lg:h-[calc(100dvh-8.5rem)]" />
+                }
+              >
+                <ListingMap
+                  listings={listings}
+                  activeListingId={activeListingId}
+                  heightClass="h-[360px] lg:h-[calc(100dvh-8.5rem)]"
+                />
+              </Suspense>
             </div>
           </div>
         ) : isCarouselHome ? (
