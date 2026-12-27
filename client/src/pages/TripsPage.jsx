@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { Briefcase, Star, Calendar, Users, XCircle } from 'lucide-react';
 import { bookingService } from '../services/bookingService';
 import { getApiErrorMessage } from '../services/api';
+import { formatINR } from '../utils/currency';
 import { useToast } from '../context/ToastContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import OptimizedImage from '../components/OptimizedImage';
@@ -162,7 +163,7 @@ export default function TripsPage() {
 
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-3">
                     <p className="text-sm font-bold text-neutral-900">
-                      Total: ${booking.totalPrice.toFixed(2)}
+                      Total: {formatINR(booking.totalPrice, { decimals: true })}
                     </p>
 
                     <div className="flex items-center gap-2">

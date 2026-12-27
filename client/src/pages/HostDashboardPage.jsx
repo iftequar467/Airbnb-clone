@@ -7,7 +7,7 @@ import {
   Trash2,
   Building2,
   CalendarCheck,
-  DollarSign,
+  IndianRupee,
   CheckCircle2,
   XCircle,
   ExternalLink,
@@ -15,6 +15,7 @@ import {
 import { listingService } from '../services/listingService';
 import { bookingService } from '../services/bookingService';
 import { getApiErrorMessage } from '../services/api';
+import { formatINR } from '../utils/currency';
 import { useToast } from '../context/ToastContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import OptimizedImage from '../components/OptimizedImage';
@@ -188,10 +189,10 @@ export default function HostDashboardPage() {
         <div className="rounded-2xl border border-neutral-200 bg-white p-5">
           <div className="flex items-center justify-between text-neutral-500">
             <span className="text-xs font-bold uppercase tracking-wider">Gross Revenue</span>
-            <DollarSign className="h-4 w-4" aria-hidden="true" />
+            <IndianRupee className="h-4 w-4" aria-hidden="true" />
           </div>
           <p className="mt-2 text-3xl font-extrabold text-neutral-900">
-            ${summary.totalRevenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+            {formatINR(summary.totalRevenue)}
           </p>
         </div>
       </section>
@@ -270,12 +271,12 @@ export default function HostDashboardPage() {
                       <StarRating rating={listing.averageRating} count={listing.reviewCount} />
                     </div>
                     <p className="text-xs text-neutral-500">
-                      {listing.city}, {listing.country} · ${listing.pricePerNight}/night
+                      {listing.city}, {listing.country} · {formatINR(listing.pricePerNight)}/night
                     </p>
                     <p className="text-xs text-neutral-600">
                       {listing.metrics?.totalBookings || 0} bookings ·{' '}
                       <strong className="text-neutral-900">
-                        ${(listing.metrics?.revenue || 0).toLocaleString()}
+                        {formatINR(listing.metrics?.revenue || 0)}
                       </strong>{' '}
                       earned
                     </p>
@@ -356,7 +357,7 @@ export default function HostDashboardPage() {
                       {shortDate(booking.checkIn)} – {shortDate(booking.checkOut)}
                     </td>
                     <td className="px-4 py-3.5 font-bold text-neutral-900">
-                      ${booking.totalPrice.toFixed(2)}
+                      {formatINR(booking.totalPrice, { decimals: true })}
                     </td>
                     <td className="px-4 py-3.5">
                       <span

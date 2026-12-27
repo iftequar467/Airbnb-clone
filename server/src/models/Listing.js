@@ -99,14 +99,14 @@ const listingSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: [1, 'Price must be at least 1'],
-      max: [100000, 'Price cannot exceed 100000'],
+      max: [1000000, 'Price cannot exceed 1000000'],
       index: true,
     },
     cleaningFee: {
       type: Number,
       default: 0,
       min: 0,
-      max: 10000,
+      max: 100000,
     },
     maxGuests: {
       type: Number,

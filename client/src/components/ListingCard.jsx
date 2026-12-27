@@ -6,6 +6,7 @@ import StarRating from './StarRating';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { getApiErrorMessage } from '../services/api';
+import { formatINR } from '../utils/currency';
 
 export default function ListingCard({ listing, priority = false, onHover }) {
   const { isAuthenticated, wishlistIds, toggleWishlist } = useAuth();
@@ -123,7 +124,7 @@ export default function ListingCard({ listing, priority = false, onHover }) {
             {listing.propertyType} · Up to {listing.maxGuests} guests
           </p>
           <p className="pt-1 text-sm text-neutral-900">
-            <span className="font-bold">${listing.pricePerNight}</span>{' '}
+            <span className="font-bold">{formatINR(listing.pricePerNight)}</span>{' '}
             <span className="text-neutral-600">night</span>
           </p>
         </div>

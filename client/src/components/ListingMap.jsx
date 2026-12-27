@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { Link } from 'react-router-dom';
 import StarRating from './StarRating';
+import { formatINR } from '../utils/currency';
 
 const TILE_URL =
   import.meta.env.VITE_MAP_TILE_URL || 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -34,9 +35,9 @@ function FitBoundsToListings({ listings, singleZoom = 12 }) {
 function createPriceIcon(price, isActive) {
   return L.divIcon({
     className: 'staynest-price-marker',
-    html: `<span class="staynest-price-pill${isActive ? ' is-active' : ''}">$${Math.round(price)}</span>`,
-    iconSize: [60, 28],
-    iconAnchor: [30, 14],
+    html: `<span class="staynest-price-pill${isActive ? ' is-active' : ''}">${formatINR(price)}</span>`,
+    iconSize: [72, 28],
+    iconAnchor: [36, 14],
   });
 }
 
@@ -92,7 +93,7 @@ export default function ListingMap({
                     <p className="truncate text-xs text-neutral-600">{listing.title}</p>
                     <div className="flex items-center justify-between pt-1">
                       <span className="text-xs font-bold text-neutral-900">
-                        ${listing.pricePerNight} <span className="font-normal text-neutral-500">/ night</span>
+                        {formatINR(listing.pricePerNight)} <span className="font-normal text-neutral-500">/ night</span>
                       </span>
                       {showPopupLink && (
                         <Link

@@ -99,7 +99,7 @@ export default function FilterBar({ open, filters, onClose, onApply }) {
 
         <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
           <section className="space-y-3">
-            <h2 className="text-sm font-bold text-neutral-900">Price range per night (USD)</h2>
+            <h2 className="text-sm font-bold text-neutral-900">Price range per night (INR)</h2>
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label htmlFor="filter-min-price" className="mb-1 block text-xs font-medium text-neutral-600">
@@ -109,7 +109,7 @@ export default function FilterBar({ open, filters, onClose, onApply }) {
                   id="filter-min-price"
                   type="number"
                   min="0"
-                  placeholder="$0"
+                  placeholder="₹0"
                   value={draft.minPrice}
                   onChange={(e) => setDraft((prev) => ({ ...prev, minPrice: e.target.value }))}
                   className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"

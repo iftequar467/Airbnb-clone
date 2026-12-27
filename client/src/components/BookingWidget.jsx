@@ -9,6 +9,7 @@ import { getApiErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import StarRating from './StarRating';
+import { formatINR } from '../utils/currency';
 
 const SERVICE_FEE_RATE = 0.12;
 
@@ -154,7 +155,7 @@ export default function BookingWidget({ listing }) {
     <aside className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-lg sm:p-6 lg:sticky lg:top-24">
       <div className="mb-4 flex items-baseline justify-between gap-2">
         <p className="text-neutral-900">
-          <span className="text-2xl font-extrabold">${listing.pricePerNight}</span>{' '}
+          <span className="text-2xl font-extrabold">{formatINR(listing.pricePerNight)}</span>{' '}
           <span className="text-sm text-neutral-600">night</span>
         </p>
         <StarRating rating={listing.averageRating} count={listing.reviewCount} size="md" />
@@ -261,23 +262,23 @@ export default function BookingWidget({ listing }) {
           <div className="space-y-2 border-t border-neutral-200 pt-4 text-sm">
             <div className="flex justify-between text-neutral-700">
               <span>
-                ${listing.pricePerNight} × {nights} {nights === 1 ? 'night' : 'nights'}
+                {formatINR(listing.pricePerNight)} × {nights} {nights === 1 ? 'night' : 'nights'}
               </span>
-              <span>${nightlyTotal.toFixed(2)}</span>
+              <span>{formatINR(nightlyTotal, { decimals: true })}</span>
             </div>
             {cleaningFee > 0 && (
               <div className="flex justify-between text-neutral-700">
                 <span>Cleaning fee</span>
-                <span>${cleaningFee.toFixed(2)}</span>
+                <span>{formatINR(cleaningFee, { decimals: true })}</span>
               </div>
             )}
             <div className="flex justify-between text-neutral-700">
               <span>StayNest service fee (12%)</span>
-              <span>${serviceFee.toFixed(2)}</span>
+              <span>{formatINR(serviceFee, { decimals: true })}</span>
             </div>
             <div className="flex justify-between border-t border-neutral-200 pt-3 font-bold text-neutral-900">
               <span>Total</span>
-              <span>${totalPrice.toFixed(2)}</span>
+              <span>{formatINR(totalPrice, { decimals: true })}</span>
             </div>
           </div>
         )}

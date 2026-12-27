@@ -51,8 +51,8 @@ const EMPTY_FORM = {
   description: '',
   category: 'City',
   propertyType: 'Entire home',
-  pricePerNight: 120,
-  cleaningFee: 25,
+  pricePerNight: 7500,
+  cleaningFee: 1000,
   maxGuests: 2,
   bedrooms: 1,
   beds: 1,
@@ -81,7 +81,7 @@ export default function HostListingForm({ open, initialListing, onClose, onSave,
         description: initialListing.description || '',
         category: initialListing.category || 'City',
         propertyType: initialListing.propertyType || 'Entire home',
-        pricePerNight: initialListing.pricePerNight ?? 120,
+        pricePerNight: initialListing.pricePerNight ?? 7500,
         cleaningFee: initialListing.cleaningFee ?? 0,
         maxGuests: initialListing.maxGuests ?? 2,
         bedrooms: initialListing.bedrooms ?? 1,
@@ -259,7 +259,7 @@ export default function HostListingForm({ open, initialListing, onClose, onSave,
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div>
               <label htmlFor="listing-price" className="mb-1 block text-xs font-bold uppercase tracking-wide text-neutral-600">
-                Nightly ($)
+                Nightly (₹)
               </label>
               <input
                 id="listing-price"
@@ -273,7 +273,7 @@ export default function HostListingForm({ open, initialListing, onClose, onSave,
             </div>
             <div>
               <label htmlFor="listing-cleaning" className="mb-1 block text-xs font-bold uppercase tracking-wide text-neutral-600">
-                Cleaning ($)
+                Cleaning (₹)
               </label>
               <input
                 id="listing-cleaning"
