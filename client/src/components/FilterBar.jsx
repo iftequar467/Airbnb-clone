@@ -59,7 +59,7 @@ export default function FilterBar({ open, filters, onClose, onApply }) {
       propertyType: 'All',
       bedrooms: '',
       amenities: [],
-      sort: 'newest',
+      sort: 'rating_desc',
     });
   };
 

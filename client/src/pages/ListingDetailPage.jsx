@@ -184,14 +184,14 @@ export default function ListingDetailPage() {
 
       {/* Photo Gallery */}
       <section aria-label="Property photos">
-        {images.length >= 3 ? (
+        {images.length >= 5 ? (
           <div className="grid grid-cols-1 gap-2 overflow-hidden rounded-3xl md:grid-cols-4 md:grid-rows-2">
             <div className="md:col-span-2 md:row-span-2">
               <OptimizedImage
                 src={images[0]}
                 alt={`${listing.title} main view`}
                 priority
-                aspectClass="aspect-[4/3] md:aspect-auto md:h-full md:min-h-[380px]"
+                aspectClass="aspect-[4/3] md:aspect-auto md:h-full md:min-h-[420px]"
                 sizes="(max-width: 768px) 100vw, 50vw"
               />
             </div>
@@ -200,8 +200,74 @@ export default function ListingDetailPage() {
                 key={idx}
                 src={img}
                 alt={`${listing.title} photo ${idx + 2}`}
-                aspectClass="aspect-[4/3] hidden md:block md:h-[210px]"
+                aspectClass="hidden md:block md:h-[210px]"
                 sizes="25vw"
+              />
+            ))}
+          </div>
+        ) : images.length === 4 ? (
+          <div className="grid grid-cols-1 gap-2 overflow-hidden rounded-3xl md:grid-cols-4 md:grid-rows-2">
+            <div className="md:col-span-2 md:row-span-2">
+              <OptimizedImage
+                src={images[0]}
+                alt={`${listing.title} main view`}
+                priority
+                aspectClass="aspect-[4/3] md:aspect-auto md:h-full md:min-h-[420px]"
+                sizes="(max-width: 768px) 100vw, 50vw"
+              />
+            </div>
+            <div className="hidden md:col-span-2 md:block">
+              <OptimizedImage
+                src={images[1]}
+                alt={`${listing.title} photo 2`}
+                aspectClass="h-[210px] w-full"
+                sizes="50vw"
+              />
+            </div>
+            <OptimizedImage
+              src={images[2]}
+              alt={`${listing.title} photo 3`}
+              aspectClass="hidden md:block md:h-[210px]"
+              sizes="25vw"
+            />
+            <OptimizedImage
+              src={images[3]}
+              alt={`${listing.title} photo 4`}
+              aspectClass="hidden md:block md:h-[210px]"
+              sizes="25vw"
+            />
+          </div>
+        ) : images.length === 3 ? (
+          <div className="grid grid-cols-1 gap-2 overflow-hidden rounded-3xl md:grid-cols-3 md:grid-rows-2">
+            <div className="md:col-span-2 md:row-span-2">
+              <OptimizedImage
+                src={images[0]}
+                alt={`${listing.title} main view`}
+                priority
+                aspectClass="aspect-[4/3] md:aspect-auto md:h-full md:min-h-[420px]"
+                sizes="(max-width: 768px) 100vw, 66vw"
+              />
+            </div>
+            {images.slice(1, 3).map((img, idx) => (
+              <OptimizedImage
+                key={idx}
+                src={img}
+                alt={`${listing.title} photo ${idx + 2}`}
+                aspectClass="hidden md:block md:h-[210px]"
+                sizes="33vw"
+              />
+            ))}
+          </div>
+        ) : images.length === 2 ? (
+          <div className="grid grid-cols-1 gap-2 overflow-hidden rounded-3xl md:grid-cols-2">
+            {images.map((img, idx) => (
+              <OptimizedImage
+                key={idx}
+                src={img}
+                alt={`${listing.title} photo ${idx + 1}`}
+                priority={idx === 0}
+                aspectClass="aspect-[4/3] md:h-[380px]"
+                sizes="(max-width: 768px) 100vw, 50vw"
               />
             ))}
           </div>

@@ -18,7 +18,7 @@ const DEFAULT_FILTERS = {
   propertyType: 'All',
   bedrooms: '',
   amenities: [],
-  sort: 'newest',
+  sort: 'rating_desc',
 };
 
 const DEFAULT_SEARCH = {
@@ -91,7 +91,7 @@ export default function HomePage() {
     if (filters.propertyType !== 'All') count += 1;
     if (filters.bedrooms) count += 1;
     if (filters.amenities.length > 0) count += filters.amenities.length;
-    if (filters.sort !== 'newest') count += 1;
+    if (filters.sort !== 'rating_desc') count += 1;
     return count;
   }, [filters]);
 
@@ -115,7 +115,7 @@ export default function HomePage() {
           <h1 className="text-[clamp(1.75rem,1.25rem+1.8vw,2.65rem)] font-extrabold tracking-tight text-neutral-900">
             Find your next unforgettable stay
           </h1>
-          <p className="mx-auto mt-1 max-w-xl text-sm text-neutral-600 sm:text-base">
+          <p className="mx-auto mt-1.5 max-w-2xl text-balance text-sm text-neutral-600 sm:text-base">
             Curated homes, cabins, and villas with live availability and conflict-free booking.
           </p>
         </div>
