@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { X, Plus, Trash2 } from 'lucide-react';
+import { X, Plus, Trash2, Upload, Loader2, Star, Link2, ImagePlus } from 'lucide-react';
+import { processListingPhotoFile } from '../utils/imageUpload';
 
 const CATEGORIES = [
   'Beachfront',
@@ -64,17 +65,23 @@ const EMPTY_FORM = {
   lat: 19.076,
   lng: 72.8777,
   amenities: ['Wi-Fi', 'Kitchen'],
-  images: [''],
+  images: [],
 };
 
 export default function HostListingForm({ open, initialListing, onClose, onSave, saving }) {
   const dialogRef = useRef(null);
+  const fileInputRef = useRef(null);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [urlDraft, setUrlDraft] = useState('');
+  const [uploadingPhotos, setUploadingPhotos] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (!open) return;
     setError('');
+    setUrlDraft('');
+    setIsDragging(false);
     if (initialListing) {
       setForm({
         title: initialListing.title || '',
@@ -94,7 +101,7 @@ export default function HostListingForm({ open, initialListing, onClose, onSave,
         lat: initialListing.lat ?? 19.076,
         lng: initialListing.lng ?? 72.8777,
         amenities: initialListing.amenities || [],
-        images: initialListing.images?.length ? initialListing.images : [''],
+        images: initialListing.images?.length ? initialListing.images : [],
       });
     } else {
       setForm(EMPTY_FORM);
@@ -121,21 +128,85 @@ export default function HostListingForm({ open, initialListing, onClose, onSave,
     });
   };
 
-  const updateImageUrl = (index, value) => {
+  const handleFilesSelected = async (fileList) => {
+    const files = Array.from(fileList || []);
+    if (files.length === 0) return;
+
+    const remaining = 10 - form.images.length;
+    if (remaining <= 0) {
+      setError('You can add up to 10 photos per listing.');
+      return;
+    }
+
+    const batch = files.slice(0, remaining);
+    setError('');
+    setUploadingPhotos(true);
+    try {
+      const processed = [];
+      for (const file of batch) {
+        const dataUrl = await processListingPhotoFile(file);
+        processed.push(dataUrl);
+      }
+      setForm((prev) => ({
+        ...prev,
+        images: [...prev.images, ...processed].slice(0, 10),
+      }));
+      if (files.length > remaining) {
+        setError(`Only the first ${remaining} photo(s) were added (max 10 per listing).`);
+      }
+    } catch (err) {
+      setError(err?.message || 'Could not process one or more selected images.');
+    } finally {
+      setUploadingPhotos(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleAddUrl = () => {
+    const trimmed = urlDraft.trim();
+    if (!trimmed) return;
+    if (form.images.length >= 10) {
+      setError('You can add up to 10 photos per listing.');
+      return;
+    }
+    if (!/^https?:\/\//i.test(trimmed)) {
+      setError('Image URL must start with http:// or https://.');
+      return;
+    }
+    setError('');
+    setForm((prev) => ({ ...prev, images: [...prev.images, trimmed] }));
+    setUrlDraft('');
+  };
+
+  const makeCoverPhoto = (index) => {
     setForm((prev) => {
+      if (index <= 0 || index >= prev.images.length) return prev;
       const next = [...prev.images];
-      next[index] = value;
+      const [chosen] = next.splice(index, 1);
+      next.unshift(chosen);
       return { ...prev, images: next };
     });
+  };
+
+  const removePhoto = (index) => {
+    setForm((prev) => ({
+      ...prev,
+      images: prev.images.filter((_, i) => i !== index),
+    }));
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
 
-    const cleanedImages = form.images.map((url) => url.trim()).filter(Boolean);
+    const pendingUrl = urlDraft.trim();
+    const combined = pendingUrl
+      ? [...form.images, pendingUrl]
+      : [...form.images];
+    const cleanedImages = combined.map((url) => url.trim()).filter(Boolean).slice(0, 10);
+
     if (cleanedImages.length === 0) {
-      setError('Add at least one valid image URL (https://...).');
+      setError('Upload at least one photo or paste a valid image URL (https://...).');
       return;
     }
 
@@ -431,50 +502,159 @@ export default function HostListingForm({ open, initialListing, onClose, onSave,
             </div>
           </div>
 
-          <div className="space-y-2.5 border-t border-neutral-100 pt-4">
-            <div className="flex items-center justify-between">
+          <div className="space-y-3 border-t border-neutral-100 pt-4">
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={(e) => handleFilesSelected(e.target.files)}
+              className="sr-only"
+              aria-label="Upload listing photos"
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-neutral-600">
-                Photo URLs (https://)
+                Photos ({form.images.length} / 10)
               </span>
-              {form.images.length < 10 && (
+              <button
+                type="button"
+                disabled={uploadingPhotos || form.images.length >= 10}
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-neutral-900 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {uploadingPhotos ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                {uploadingPhotos ? 'Processing...' : 'Upload photos'}
+              </button>
+            </div>
+
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsDragging(false);
+                handleFilesSelected(e.dataTransfer.files);
+              }}
+              onClick={() => {
+                if (!uploadingPhotos && form.images.length < 10) {
+                  fileInputRef.current?.click();
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  fileInputRef.current?.click();
+                }
+              }}
+              className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed px-4 py-5 text-center transition ${
+                isDragging
+                  ? 'border-brand bg-brand-soft/45'
+                  : 'border-neutral-300 bg-neutral-50/75 hover:border-neutral-500 hover:bg-neutral-50'
+              }`}
+            >
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-neutral-700 shadow-xs">
+                {uploadingPhotos ? (
+                  <Loader2 className="h-5 w-5 animate-spin text-brand" aria-hidden="true" />
+                ) : (
+                  <ImagePlus className="h-5 w-5" aria-hidden="true" />
+                )}
+              </span>
+              <p className="text-xs font-semibold text-neutral-800">
+                {uploadingPhotos
+                  ? 'Optimizing selected photos...'
+                  : 'Click to upload photos or drag and drop here'}
+              </p>
+              <p className="text-[11px] text-neutral-500">
+                JPG, PNG, WebP, or GIF · multiple photos supported · up to 8 MB each
+              </p>
+            </div>
+
+            {form.images.length > 0 && (
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {form.images.map((src, idx) => (
+                  <div
+                    key={`${idx}-${src.slice(-16)}`}
+                    className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100"
+                  >
+                    <img
+                      src={src}
+                      alt={`Listing photo ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                    <span className="absolute top-1.5 left-1.5 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold text-neutral-900 shadow-xs">
+                      {idx === 0 ? 'Cover' : src.startsWith('data:') ? 'Uploaded' : 'URL'}
+                    </span>
+                    <div className="absolute top-1.5 right-1.5 flex items-center gap-1">
+                      {idx > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => makeCoverPhoto(idx)}
+                          title="Set as cover photo"
+                          aria-label={`Set photo ${idx + 1} as cover`}
+                          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-white/95 text-neutral-800 shadow-xs transition hover:bg-neutral-900 hover:text-white"
+                        >
+                          <Star className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => removePhoto(idx)}
+                        title="Remove photo"
+                        aria-label={`Remove photo ${idx + 1}`}
+                        className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-white/95 text-red-600 shadow-xs transition hover:bg-red-600 hover:text-white"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="space-y-1.5 pt-1">
+              <label
+                htmlFor="listing-photo-url-draft"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-500"
+              >
+                <Link2 className="h-3 w-3" aria-hidden="true" />
+                Or paste an image URL (https://)
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  id="listing-photo-url-draft"
+                  type="url"
+                  value={urlDraft}
+                  onChange={(e) => setUrlDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddUrl();
+                    }
+                  }}
+                  placeholder="https://images.unsplash.com/..."
+                  className="flex-1 rounded-xl border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none"
+                />
                 <button
                   type="button"
-                  onClick={() => updateField('images', [...form.images, ''])}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+                  onClick={handleAddUrl}
+                  disabled={!urlDraft.trim() || form.images.length >= 10}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs font-semibold text-neutral-800 transition hover:border-neutral-900 disabled:opacity-45"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  Add photo
+                  Add URL
                 </button>
-              )}
-            </div>
-            {form.images.map((url, idx) => (
-              <div key={idx} className="flex items-center gap-2">
-                <input
-                  type="url"
-                  required={idx === 0}
-                  value={url}
-                  onChange={(e) => updateImageUrl(idx, e.target.value)}
-                  placeholder="https://images.unsplash.com/..."
-                  aria-label={`Image URL ${idx + 1}`}
-                  className="flex-1 rounded-xl border border-neutral-300 px-3 py-2 focus:border-neutral-900 focus:outline-none"
-                />
-                {form.images.length > 1 && (
-                  <button
-                    type="button"
-                    aria-label={`Remove image URL ${idx + 1}`}
-                    onClick={() =>
-                      updateField(
-                        'images',
-                        form.images.filter((_, i) => i !== idx)
-                      )
-                    }
-                    className="rounded-lg p-2 text-neutral-500 hover:bg-red-50 hover:text-red-600"
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                )}
               </div>
-            ))}
+            </div>
           </div>
 
           <div className="space-y-2.5 border-t border-neutral-100 pt-4">
@@ -520,8 +700,8 @@ export default function HostListingForm({ open, initialListing, onClose, onSave,
           </button>
           <button
             type="submit"
-            disabled={saving}
-            className="rounded-full bg-brand px-6 py-2 text-sm font-semibold text-white transition hover:bg-brand-dark disabled:opacity-55"
+            disabled={saving || uploadingPhotos}
+            className="btn-brand-gradient rounded-full px-6 py-2 text-sm font-semibold text-white transition disabled:opacity-55"
           >
             {saving ? 'Saving...' : initialListing ? 'Save changes' : 'Publish listing'}
           </button>
