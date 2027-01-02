@@ -64,19 +64,19 @@ export default function Navbar() {
   };
 
   const navLinkClass = ({ isActive }) =>
-    `relative inline-flex items-center gap-1.5 px-3.5 py-2 text-sm transition ${
+    `relative inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm transition duration-200 ${
       isActive
-        ? 'font-bold text-neutral-900 after:absolute after:inset-x-3.5 after:-bottom-[13px] after:h-[2.5px] after:rounded-full after:bg-neutral-900'
-        : 'font-medium text-neutral-600 hover:rounded-full hover:bg-neutral-100 hover:text-neutral-900'
+        ? 'bg-neutral-900 font-semibold text-white shadow-sm'
+        : 'font-medium text-neutral-600 hover:bg-white hover:text-neutral-900 hover:shadow-xs'
     }`;
 
   return (
     <header
-      className={`site-header sticky top-0 z-40 border-b border-neutral-200/80 bg-white/95 backdrop-blur-md ${
+      className={`site-header sticky top-0 z-40 border-b border-neutral-200/70 bg-[#fcfbfa]/85 backdrop-blur-xl ${
         scrolled ? 'is-scrolled' : ''
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[70px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           to="/"
           className="group inline-flex shrink-0 items-center rounded-xl focus-visible:outline-2"
@@ -85,7 +85,10 @@ export default function Navbar() {
           <BrandLogo size="md" />
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-2 md:flex">
+        <nav
+          aria-label="Primary"
+          className="hidden items-center gap-1 rounded-full border border-neutral-200/80 bg-neutral-100/80 p-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] md:flex"
+        >
           <NavLink to="/" end className={navLinkClass}>
             <Compass className="h-4 w-4" aria-hidden="true" />
             <span>Homes</span>

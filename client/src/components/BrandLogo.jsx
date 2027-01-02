@@ -89,6 +89,7 @@ export function StayNestMark({ className = 'h-9 w-9' }) {
 export default function BrandLogo({
   size = 'md',
   showText = true,
+  tone = 'light',
   className = '',
   wordmarkClassName = '',
 }) {
@@ -103,8 +104,8 @@ export default function BrandLogo({
         <span
           className={`${dimensions.text} leading-none font-extrabold tracking-[-0.04em] select-none ${wordmarkClassName}`}
         >
-          <span className="text-neutral-900">stay</span>
-          <span className="bg-gradient-to-r from-[#FF385C] to-[#C81E56] bg-clip-text text-transparent">
+          <span className={tone === 'dark' ? 'text-white' : 'text-neutral-900'}>stay</span>
+          <span className="bg-gradient-to-r from-[#FF5B6E] to-[#FF2E63] bg-clip-text text-transparent">
             nest
           </span>
         </span>

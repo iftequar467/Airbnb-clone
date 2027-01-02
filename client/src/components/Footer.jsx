@@ -3,31 +3,41 @@ import BrandLogo from './BrandLogo';
 
 export default function Footer() {
   return (
-    <footer className="mt-16 border-t border-neutral-200 bg-neutral-50">
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
-        <div className="space-y-1.5">
+    <footer className="relative mt-20 overflow-hidden bg-[#121215] text-neutral-300">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/4 h-64 w-64 rounded-full bg-[#ff385c]/15 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-12 -bottom-24 h-64 w-64 rounded-full bg-[#ffe6b8]/10 blur-3xl"
+      />
+
+      <div className="relative mx-auto flex max-w-7xl flex-col gap-8 px-4 py-12 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+        <div className="space-y-2">
           <Link to="/" className="group inline-flex items-center" aria-label="StayNest home">
-            <BrandLogo size="sm" />
+            <BrandLogo size="md" tone="dark" />
           </Link>
         </div>
 
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-neutral-600">
-          <Link to="/" className="transition hover:text-neutral-900">
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-2.5 text-sm font-medium text-neutral-300">
+          <Link to="/" className="transition hover:text-white">
             Explore stays
           </Link>
-          <Link to="/trips" className="transition hover:text-neutral-900">
+          <Link to="/trips" className="transition hover:text-white">
             My trips
           </Link>
-          <Link to="/wishlists" className="transition hover:text-neutral-900">
+          <Link to="/wishlists" className="transition hover:text-white">
             Wishlists
           </Link>
-          <Link to="/host" className="transition hover:text-neutral-900">
+          <Link to="/host" className="transition hover:text-white">
             Host dashboard
           </Link>
         </nav>
       </div>
-      <div className="border-t border-neutral-200">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-neutral-500 sm:flex-row sm:px-6 lg:px-8">
+
+      <div className="relative border-t border-white/10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-neutral-400 sm:flex-row sm:px-6 lg:px-8">
           <p>&copy; {new Date().getFullYear()} StayNest</p>
           <p>Maps powered by OpenStreetMap &amp; Leaflet</p>
         </div>

@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Heart, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import OptimizedImage from './OptimizedImage';
 import StarRating from './StarRating';
 import { useAuth } from '../context/AuthContext';
@@ -63,7 +63,7 @@ export default function ListingCard({ listing, priority = false, onHover, compac
 
   return (
     <article
-      className="card-hover-lift group flex flex-col"
+      className="card-hover-lift group flex flex-col rounded-[26px] border border-neutral-200/70 bg-white p-2 shadow-[0_4px_18px_rgba(18,18,21,0.03)] transition-shadow duration-300 hover:border-neutral-300/90 hover:shadow-[0_14px_34px_rgba(18,18,21,0.08)]"
       onMouseEnter={() => {
         onHover?.(listing._id);
         prefetchDetail();
@@ -72,18 +72,26 @@ export default function ListingCard({ listing, priority = false, onHover, compac
       onMouseLeave={() => onHover?.(null)}
     >
       <Link to={`/listings/${listing._id}`} className="block space-y-2.5">
-        <div className="relative overflow-hidden rounded-2xl">
+        <div className="card-sheen relative overflow-hidden rounded-[20px]">
           <OptimizedImage
             key={`${listing._id}-${imageIndex}`}
             src={images[imageIndex]}
             alt={`${listing.title} in ${listing.city}, ${listing.country}`}
             priority={priority && imageIndex === 0}
             aspectClass={compact ? 'aspect-[20/19]' : 'aspect-[4/3]'}
-            className="photo-swap transition duration-500 ease-[cubic-bezier(0.2,0,0,1)] group-hover:scale-[1.04]"
+            className="photo-swap transition duration-500 ease-[cubic-bezier(0.2,0,0,1)] group-hover:scale-[1.06]"
           />
 
-          <span className="absolute top-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-neutral-900 shadow-[0_2px_8px_rgba(0,0,0,0.14)] backdrop-blur-xs">
-            {isGuestFavourite ? 'Guest favourite' : listing.category}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 via-black/10 to-transparent"
+          />
+
+          <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-neutral-900 shadow-[0_4px_12px_rgba(0,0,0,0.14)] backdrop-blur-sm">
+            {isGuestFavourite && (
+              <Sparkles className="h-3 w-3 text-[#d99b52]" aria-hidden="true" />
+            )}
+            <span>{isGuestFavourite ? 'Guest favourite' : listing.category}</span>
           </span>
 
           <button
@@ -96,7 +104,7 @@ export default function ListingCard({ listing, priority = false, onHover, compac
                 : `Save ${listing.title} to wishlist`
             }
             aria-pressed={isSaved}
-            className="absolute top-2.5 right-2.5 flex h-9 w-9 items-center justify-center rounded-full bg-black/15 text-white backdrop-blur-[2px] transition hover:scale-110 hover:bg-black/30"
+            className="absolute top-2.5 right-2.5 flex h-9 w-9 items-center justify-center rounded-full bg-black/20 text-white backdrop-blur-sm transition hover:scale-110 hover:bg-black/35"
           >
             {burstKey > 0 && isSaved && (
               <span
@@ -107,8 +115,8 @@ export default function ListingCard({ listing, priority = false, onHover, compac
             )}
             <Heart
               key={`heart-${burstKey}-${isSaved ? 'on' : 'off'}`}
-              className={`h-[19px] w-[19px] drop-shadow-sm ${
-                isSaved ? 'heart-pop fill-brand text-brand' : 'fill-black/30 text-white'
+              className={`h-[18px] w-[18px] drop-shadow-sm ${
+                isSaved ? 'heart-pop fill-brand text-brand' : 'fill-black/25 text-white'
               }`}
               aria-hidden="true"
             />
@@ -137,7 +145,7 @@ export default function ListingCard({ listing, priority = false, onHover, compac
                   <span
                     key={idx}
                     className={`h-1.5 rounded-full shadow-xs transition-all duration-200 ${
-                      idx === imageIndex ? 'w-3.5 bg-white' : 'w-1.5 bg-white/60'
+                      idx === imageIndex ? 'w-4 bg-white' : 'w-1.5 bg-white/60'
                     }`}
                   />
                 ))}
@@ -146,7 +154,7 @@ export default function ListingCard({ listing, priority = false, onHover, compac
           )}
         </div>
 
-        <div className="space-y-0.5 px-0.5">
+        <div className="space-y-1 px-1.5 pb-1">
           <div className="flex items-start justify-between gap-2">
             <h3 className="truncate text-[15px] font-bold text-neutral-900">
               {listing.city}, {listing.country}
@@ -154,15 +162,16 @@ export default function ListingCard({ listing, priority = false, onHover, compac
             <StarRating rating={listing.averageRating} count={listing.reviewCount} />
           </div>
           <p className="truncate text-sm text-neutral-600">{listing.title}</p>
-          <p className="text-xs text-neutral-500">
-            {listing.propertyType} · Up to {listing.maxGuests} guests
-          </p>
-          <p className="pt-1 text-sm text-neutral-900">
-            <span className="font-bold underline decoration-neutral-300 underline-offset-4 transition group-hover:decoration-neutral-900">
-              {formatINR(listing.pricePerNight)}
-            </span>{' '}
-            <span className="text-neutral-600">night</span>
-          </p>
+
+          <div className="flex items-center justify-between gap-2 pt-1.5">
+            <p className="truncate text-xs font-medium text-neutral-500">
+              {listing.propertyType} · {listing.maxGuests} guests
+            </p>
+            <p className="shrink-0 rounded-full bg-[#f6f3ee] px-2.5 py-1 text-xs text-neutral-900 transition-colors duration-200 group-hover:bg-neutral-900 group-hover:text-white">
+              <span className="font-extrabold">{formatINR(listing.pricePerNight)}</span>
+              <span className="text-neutral-500 group-hover:text-neutral-300"> / nt</span>
+            </p>
+          </div>
         </div>
       </Link>
     </article>

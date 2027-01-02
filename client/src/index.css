@@ -34,10 +34,16 @@ html {
 
 body {
   font-family: var(--font-sans);
-  background-color: #ffffff;
-  color: #222222;
+  background-color: #fcfbfa;
+  color: #161618;
   min-block-size: 100dvh;
   overflow-x: clip;
+}
+
+/* Expressive serif display accent for editorial headlines */
+.font-display {
+  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  font-variation-settings: "opsz" 72;
 }
 
 /* Visually hidden utility (visible when focused, e.g., skip link) */
@@ -640,4 +646,169 @@ dialog::backdrop {
     max-block-size: none !important;
     box-shadow: none !important;
   }
+}
+
+/* -------------------------------------------------------------------------- */
+/* StayNest Editorial Luxury Identity & Modern Scroll/Ambient Animations      */
+/* -------------------------------------------------------------------------- */
+
+.hero-stage {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 91, 110, 0.11) 0%, transparent 45%),
+    radial-gradient(circle at 88% 12%, rgba(255, 224, 178, 0.34) 0%, transparent 42%),
+    linear-gradient(155deg, #fffdfb 0%, #f8f4ee 54%, #fdf8f9 100%);
+}
+
+@keyframes orbDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(26px, -18px, 0) scale(1.08);
+  }
+}
+
+@keyframes orbDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, 20px, 0) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-orb-a {
+    animation: orbDriftA 16s ease-in-out infinite;
+  }
+
+  .hero-orb-b {
+    animation: orbDriftB 20s ease-in-out infinite;
+  }
+}
+
+/* Subtle Ken Burns slow zoom on hero editorial showcase photos */
+@keyframes kenBurnsSlow {
+  0%, 100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.065) translate3d(-1%, -0.8%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ken-burns-slow {
+    animation: kenBurnsSlow 22s ease-in-out infinite;
+  }
+
+  .group:hover .ken-burns-slow {
+    animation-play-state: paused;
+  }
+}
+
+/* Diagonal glass specular sheen sweep on hover */
+.card-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-sheen::after {
+  content: '';
+  position: absolute;
+  inset: -40% -80%;
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 58%
+  );
+  transform: translateX(-60%) rotate(8deg);
+  pointer-events: none;
+  opacity: 0;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .group:hover .card-sheen::after {
+    opacity: 1;
+    transform: translateX(65%) rotate(8deg);
+    transition: transform 780ms var(--ease-airbnb), opacity 220ms ease;
+  }
+}
+
+/* Continuous scroll-driven reveal animation (view() timeline) */
+@keyframes revealOnScroll {
+  from {
+    opacity: 0.2;
+    transform: translateY(22px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-reveal-card {
+      animation: revealOnScroll linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+  }
+}
+
+/* Floating shimmer underline beneath editorial accent headline word */
+@keyframes shimmerFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.hero-accent-text {
+  background-image: linear-gradient(95deg, #ff385c 0%, #c81e56 42%, #ff7b54 75%, #ff385c 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-accent-text {
+    animation: shimmerFlow 8s linear infinite;
+  }
+}
+
+/* Warm editorial sand band for Editor's Spotlight Bento section */
+.editorial-spotlight {
+  background:
+    radial-gradient(circle at 92% 8%, rgba(255, 224, 178, 0.36) 0%, transparent 40%),
+    linear-gradient(145deg, #f7f3ed 0%, #f3eee6 100%);
+}
+
+/* Gentle floating drift for spotlight badge */
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-float-gentle {
+    animation: floatGentle 4.2s ease-in-out infinite;
+  }
+}
+
+/* Luxury dark auth visual surface */
+.auth-visual-panel {
+  background:
+    radial-gradient(circle at 20% 18%, rgba(255, 56, 92, 0.34) 0%, transparent 48%),
+    radial-gradient(circle at 82% 82%, rgba(255, 214, 153, 0.24) 0%, transparent 45%),
+    linear-gradient(155deg, #15151a 0%, #1c1721 55%, #121215 100%);
 }

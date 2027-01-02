@@ -29,14 +29,14 @@ export default function SearchBar({
 
   if (compact) {
     return (
-      <div className="sticky top-[4.5rem] z-30 flex justify-center py-2 animate-fade-in">
+      <div className="sticky top-[4.8rem] z-30 flex justify-center py-2 animate-fade-in">
         <button
           type="button"
           onClick={() => {
             setCompact(false);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="inline-flex max-w-full items-center gap-3 rounded-full border border-neutral-200 bg-white py-2 pr-2 pl-5 text-sm shadow-lg transition hover:shadow-xl"
+          className="inline-flex max-w-full items-center gap-3 rounded-full border border-neutral-200/80 bg-white/95 py-2 pr-2 pl-5 text-sm shadow-[0_10px_30px_rgba(18,18,21,0.12)] backdrop-blur-md transition hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(18,18,21,0.16)]"
         >
           <span className="truncate font-semibold text-neutral-900">
             {values.q || 'Anywhere'}
@@ -64,7 +64,7 @@ export default function SearchBar({
       onSubmit={handleFormSubmit}
       role="search"
       aria-label="Search stays"
-      className="animate-search-expand mx-auto w-full max-w-[58rem] rounded-3xl border border-neutral-200 bg-white p-2 shadow-[0_8px_28px_rgba(0,0,0,0.08)] transition hover:shadow-[0_10px_32px_rgba(0,0,0,0.12)] lg:rounded-full"
+      className="animate-search-expand relative mx-auto w-full rounded-3xl border border-white/80 bg-white/92 p-2 shadow-[0_18px_50px_rgba(18,18,21,0.09)] ring-1 ring-neutral-900/5 backdrop-blur-xl transition duration-300 hover:shadow-[0_22px_56px_rgba(18,18,21,0.12)] lg:rounded-full"
     >
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.05fr_auto] lg:items-center lg:gap-0">
         <div className="flex min-w-0 items-center gap-2.5 rounded-2xl px-4 py-2.5 transition hover:bg-neutral-100/70 focus-within:bg-neutral-100 sm:col-span-2 lg:col-span-1 lg:rounded-full">
