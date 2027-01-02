@@ -7,7 +7,13 @@ import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import ScrollProgressBar from './components/ScrollProgressBar';
 import BackToTopButton from './components/BackToTopButton';
+import { useScrollReveal } from './hooks/useScrollReveal';
 import HomePage from './pages/HomePage';
+
+function ScrollRevealController() {
+  useScrollReveal();
+  return null;
+}
 
 const ListingDetailPage = lazy(() => import('./pages/ListingDetailPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
@@ -35,9 +41,10 @@ function RouteFallback() {
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollRevealController />
       <ToastProvider>
         <AuthProvider>
-          <div className="flex min-h-dvh flex-col bg-white">
+          <div className="flex min-h-dvh flex-col bg-[#fcfbfa]">
             <ScrollProgressBar />
             <Navbar />
             <div className="flex-1">

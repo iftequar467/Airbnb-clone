@@ -170,8 +170,9 @@ export default function TripsPage() {
             return (
               <article
                 key={booking._id}
-                className="stagger-card flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs transition hover:border-neutral-300 hover:shadow-md sm:flex-row"
-                style={{ '--stagger-i': idx }}
+                data-reveal="up"
+                style={{ '--reveal-delay': `${Math.min(idx, 6) * 55}ms` }}
+                className="glow-border-hover flex flex-col overflow-hidden rounded-3xl border border-neutral-200/80 bg-white shadow-xs sm:flex-row"
               >
                 <Link
                   to={listing ? `/listings/${listing._id}` : '/'}

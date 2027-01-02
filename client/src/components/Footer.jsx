@@ -3,7 +3,10 @@ import BrandLogo from './BrandLogo';
 
 export default function Footer() {
   return (
-    <footer className="relative mt-20 overflow-hidden bg-[#121215] text-neutral-300">
+    <footer
+      data-reveal="fade"
+      className="relative mt-20 overflow-hidden bg-[#121215] text-neutral-300"
+    >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 left-1/4 h-64 w-64 rounded-full bg-[#ff385c]/15 blur-3xl"

@@ -38,6 +38,7 @@ export default function ListingCarousel({
 
   return (
     <section
+      data-reveal="up"
       aria-roledescription="carousel"
       aria-label={title}
       className="space-y-4"

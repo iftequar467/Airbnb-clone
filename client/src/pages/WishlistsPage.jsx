@@ -40,8 +40,8 @@ export default function WishlistsPage() {
   const visibleListings = listings.filter((item) => wishlistIds.has(item._id));
 
   return (
-    <main id="main-content" className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-      <div>
+    <main id="main-content" className="animate-page-enter mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+      <div data-reveal="up">
         <h1 className="text-3xl font-extrabold tracking-tight text-neutral-900">Wishlists</h1>
         <p className="mt-1 text-sm text-neutral-600">
           Your saved stays for upcoming getaways and inspiration.
@@ -62,8 +62,14 @@ export default function WishlistsPage() {
         />
       ) : (
         <div className="listings-grid">
-          {visibleListings.map((listing) => (
-            <ListingCard key={listing._id} listing={listing} />
+          {visibleListings.map((listing, idx) => (
+            <div
+              key={listing._id}
+              data-reveal="up"
+              style={{ '--reveal-delay': `${Math.min(idx, 8) * 55}ms` }}
+            >
+              <ListingCard listing={listing} />
+            </div>
           ))}
         </div>
       )}

@@ -191,11 +191,11 @@ export default function HomePage() {
           <section className="hero-stage relative overflow-hidden rounded-[32px] border border-[#ebe4d8] p-5 shadow-[0_18px_50px_rgba(18,18,21,0.05)] sm:p-8 lg:p-10">
             <div
               aria-hidden="true"
-              className="hero-orb-a pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[#ff385c]/14 blur-3xl"
+              className="hero-orb-a parallax-soft pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[#ff385c]/14 blur-3xl"
             />
             <div
               aria-hidden="true"
-              className="hero-orb-b pointer-events-none absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-[#ffd7a3]/30 blur-3xl"
+              className="hero-orb-b parallax-soft pointer-events-none absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-[#ffd7a3]/30 blur-3xl"
             />
 
             <div className="relative space-y-7">
@@ -445,7 +445,10 @@ export default function HomePage() {
 
                 {/* Magazine Bento Editor's Spotlight (balanced 4x2 mosaic for 5 distinct stays) */}
                 {curatedRows.spotlight.length >= 5 && (
-                  <section className="editorial-spotlight space-y-6 rounded-[32px] border border-[#e9e1d5] p-5 sm:p-8">
+                  <section
+                    data-reveal="up"
+                    className="editorial-spotlight space-y-6 rounded-[32px] border border-[#e9e1d5] p-5 sm:p-8"
+                  >
                     <div className="flex flex-wrap items-end justify-between gap-3">
                       <div>
                         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#9b6b32]">
@@ -549,7 +552,10 @@ export default function HomePage() {
                   onExploreAll={() => setCategory('Beachfront')}
                 />
 
-                <section className="space-y-6 border-t border-neutral-200/80 pt-10">
+                <section
+                  data-reveal="up"
+                  className="space-y-6 border-t border-neutral-200/80 pt-10"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900">
@@ -571,8 +577,8 @@ export default function HomePage() {
                     {listings.map((listing, idx) => (
                       <div
                         key={listing._id}
-                        className="scroll-reveal-card stagger-card"
-                        style={{ '--stagger-i': idx }}
+                        data-reveal="up"
+                        style={{ '--reveal-delay': `${Math.min(idx % 4, 4) * 55}ms` }}
                       >
                         <ListingCard listing={listing} />
                       </div>

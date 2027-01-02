@@ -169,7 +169,10 @@ export default function ProfilePage() {
       </div>
 
       <div className="grid grid-cols-1 gap-8 md:grid-cols-[0.95fr_1.4fr] md:items-start">
-        <section className="space-y-4 rounded-3xl border border-neutral-200 bg-white p-6 shadow-xs">
+        <section
+          data-reveal="left"
+          className="glow-border-hover space-y-4 rounded-3xl border border-neutral-200/80 bg-white p-6 shadow-xs"
+        >
           <div className="flex flex-col items-center text-center">
             <div className="relative">
               {showAvatarImage ? (
@@ -275,8 +278,9 @@ export default function ProfilePage() {
         </section>
 
         <form
+          data-reveal="right"
           onSubmit={handleSubmit}
-          className="space-y-5 rounded-3xl border border-neutral-200 bg-white p-6 shadow-xs sm:p-7"
+          className="glow-border-hover space-y-5 rounded-3xl border border-neutral-200/80 bg-white p-6 shadow-xs sm:p-7"
         >
           <div className="flex items-center gap-2">
             <User className="h-5 w-5 text-neutral-700" aria-hidden="true" />

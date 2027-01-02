@@ -431,7 +431,10 @@ export default function ListingDetailPage() {
       {/* Main Content + Sticky Booking Sidebar */}
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.45fr_1fr] lg:items-start">
         <div className="space-y-8">
-          <section className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 pb-6">
+          <section
+            data-reveal="up"
+            className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 pb-6"
+          >
             <div className="space-y-1">
               <h2 className="text-xl font-bold text-neutral-900">
                 {listing.propertyType} hosted by {listing.host?.name || 'StayNest Host'}
@@ -468,7 +471,7 @@ export default function ListingDetailPage() {
             )}
           </section>
 
-          <section className="space-y-3 border-b border-neutral-200 pb-6">
+          <section data-reveal="up" className="space-y-3 border-b border-neutral-200 pb-6">
             <h2 className="text-lg font-bold text-neutral-900">About this place</h2>
             <p className="whitespace-pre-line text-sm leading-relaxed text-neutral-700 sm:text-base">
               {listing.description}
@@ -482,7 +485,7 @@ export default function ListingDetailPage() {
           </section>
 
           {listing.amenities?.length > 0 && (
-            <section className="space-y-4 border-b border-neutral-200 pb-6">
+            <section data-reveal="up" className="space-y-4 border-b border-neutral-200 pb-6">
               <h2 className="text-lg font-bold text-neutral-900">What this place offers</h2>
               <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {listing.amenities.map((amenity) => (
@@ -496,7 +499,7 @@ export default function ListingDetailPage() {
           )}
 
           {listing.houseRules?.length > 0 && (
-            <section className="space-y-3 border-b border-neutral-200 pb-6">
+            <section data-reveal="up" className="space-y-3 border-b border-neutral-200 pb-6">
               <h2 className="text-lg font-bold text-neutral-900">House rules</h2>
               <ul className="space-y-2">
                 {listing.houseRules.map((rule) => (
@@ -514,7 +517,7 @@ export default function ListingDetailPage() {
       </div>
 
       {/* Reviews */}
-      <section className="border-t border-neutral-200 pt-10">
+      <section data-reveal="up" className="border-t border-neutral-200 pt-10">
         <ReviewList
           reviews={reviews}
           summary={reviewSummary}
@@ -549,7 +552,7 @@ export default function ListingDetailPage() {
       />
 
       {/* Location Map */}
-      <section className="space-y-4 border-t border-neutral-200 pt-10">
+      <section data-reveal="up" className="space-y-4 border-t border-neutral-200 pt-10">
         <div>
           <h2 className="text-xl font-bold text-neutral-900">Where you&apos;ll be</h2>
           <p className="text-sm text-neutral-600">

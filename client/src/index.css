@@ -812,3 +812,168 @@ dialog::backdrop {
     radial-gradient(circle at 82% 82%, rgba(255, 214, 153, 0.24) 0%, transparent 45%),
     linear-gradient(155deg, #15151a 0%, #1c1721 55%, #121215 100%);
 }
+
+/* -------------------------------------------------------------------------- */
+/* Universal Scroll-Reveal, Glass Depth, Glow Effects & SVG Chart Animations  */
+/* -------------------------------------------------------------------------- */
+
+[data-reveal] {
+  opacity: 0;
+  transition:
+    opacity 620ms var(--ease-airbnb),
+    transform 680ms var(--ease-airbnb),
+    filter 620ms var(--ease-airbnb);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+[data-reveal='up'] {
+  transform: translate3d(0, 26px, 0);
+  filter: blur(2.5px);
+}
+
+[data-reveal='scale'] {
+  transform: scale(0.95) translate3d(0, 12px, 0);
+  filter: blur(2px);
+}
+
+[data-reveal='left'] {
+  transform: translate3d(-24px, 0, 0);
+}
+
+[data-reveal='right'] {
+  transform: translate3d(24px, 0, 0);
+}
+
+[data-reveal='fade'] {
+  transform: none;
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+}
+
+/* Tactile warm border glow on hover for KPI & spotlight cards */
+.glow-border-hover {
+  transition:
+    transform 240ms var(--ease-airbnb),
+    box-shadow 260ms var(--ease-airbnb),
+    border-color 240ms ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .glow-border-hover:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255, 56, 92, 0.34);
+    box-shadow: 0 16px 38px rgba(255, 56, 92, 0.09), 0 4px 14px rgba(18, 18, 21, 0.06);
+  }
+}
+
+/* Host Portal dark executive banner surface */
+.host-portal-banner {
+  background:
+    radial-gradient(circle at 12% 20%, rgba(255, 56, 92, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 86% 80%, rgba(255, 224, 178, 0.2) 0%, transparent 42%),
+    linear-gradient(145deg, #131317 0%, #1d1620 55%, #111114 100%);
+}
+
+/* SVG Chart entrance animations */
+@keyframes lineDrawStroke {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes areaFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes barGrowY {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes donutSweep {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.chart-line-draw {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+}
+
+.chart-bar-grow-y {
+  transform-origin: bottom center;
+}
+
+.donut-segment-draw {
+  transform-origin: 75px 75px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chart-line-draw {
+    animation: lineDrawStroke 1050ms var(--ease-airbnb) both;
+  }
+
+  .chart-area-fade {
+    animation: areaFadeIn 900ms ease-out 220ms both;
+  }
+
+  .chart-bar-grow-y {
+    animation: barGrowY 750ms var(--ease-airbnb) both;
+  }
+
+  .donut-segment-draw {
+    animation: donutSweep 680ms var(--ease-spring) both;
+  }
+}
+
+/* Subtle native scroll-linked parallax drift for hero decorative orbs */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes parallaxShift {
+      from {
+        transform: translateY(0);
+      }
+      to {
+        transform: translateY(48px);
+      }
+    }
+
+    .parallax-soft {
+      animation: parallaxShift auto linear both;
+      animation-timeline: scroll(block root);
+      animation-range: 0px 900px;
+    }
+  }
+}

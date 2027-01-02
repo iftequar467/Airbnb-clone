@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
   Home,
   Menu,
@@ -8,6 +8,7 @@ import {
   Heart,
   Briefcase,
   LayoutDashboard,
+  BarChart3,
   LogOut,
   Compass,
 } from 'lucide-react';
@@ -19,6 +20,9 @@ export default function Navbar() {
   const { user, isAuthenticated, isHost, logout } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isHostPortal = isHost && location.pathname.startsWith('/host');
+  const activeHostTab = new URLSearchParams(location.search).get('tab') === 'analytics' ? 'analytics' : 'dashboard';
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
@@ -89,32 +93,61 @@ export default function Navbar() {
           aria-label="Primary"
           className="hidden items-center gap-1 rounded-full border border-neutral-200/80 bg-neutral-100/80 p-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] md:flex"
         >
-          <NavLink to="/" end className={navLinkClass}>
-            <Compass className="h-4 w-4" aria-hidden="true" />
-            <span>Homes</span>
-          </NavLink>
-          {isAuthenticated && (
+          {isHostPortal ? (
             <>
-              <NavLink to="/trips" className={navLinkClass}>
-                <Briefcase className="h-4 w-4" aria-hidden="true" />
-                <span>Trips</span>
-              </NavLink>
-              <NavLink to="/wishlists" className={navLinkClass}>
-                <Heart className="h-4 w-4" aria-hidden="true" />
-                <span>Wishlists</span>
-              </NavLink>
+              <Link
+                to="/host"
+                className={`relative inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm transition duration-200 ${
+                  activeHostTab === 'dashboard'
+                    ? 'bg-neutral-900 font-semibold text-white shadow-sm'
+                    : 'font-medium text-neutral-600 hover:bg-white hover:text-neutral-900 hover:shadow-xs'
+                }`}
+              >
+                <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+                <span>Host Dashboard</span>
+              </Link>
+              <Link
+                to="/host?tab=analytics"
+                className={`relative inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm transition duration-200 ${
+                  activeHostTab === 'analytics'
+                    ? 'bg-neutral-900 font-semibold text-white shadow-sm'
+                    : 'font-medium text-neutral-600 hover:bg-white hover:text-neutral-900 hover:shadow-xs'
+                }`}
+              >
+                <BarChart3 className="h-4 w-4" aria-hidden="true" />
+                <span>Graph Analytics</span>
+              </Link>
             </>
-          )}
-          {isHost && (
-            <NavLink to="/host" className={navLinkClass}>
-              <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-              <span>Host Dashboard</span>
-            </NavLink>
+          ) : (
+            <>
+              <NavLink to="/" end className={navLinkClass}>
+                <Compass className="h-4 w-4" aria-hidden="true" />
+                <span>Homes</span>
+              </NavLink>
+              {isAuthenticated && (
+                <>
+                  <NavLink to="/trips" className={navLinkClass}>
+                    <Briefcase className="h-4 w-4" aria-hidden="true" />
+                    <span>Trips</span>
+                  </NavLink>
+                  <NavLink to="/wishlists" className={navLinkClass}>
+                    <Heart className="h-4 w-4" aria-hidden="true" />
+                    <span>Wishlists</span>
+                  </NavLink>
+                </>
+              )}
+              {isHost && (
+                <NavLink to="/host" className={navLinkClass}>
+                  <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+                  <span>Host Dashboard</span>
+                </NavLink>
+              )}
+            </>
           )}
         </nav>
 
         <div className="relative flex items-center gap-2" ref={menuRef}>
-          {isAuthenticated && isHost && (
+          {isAuthenticated && isHost && !isHostPortal && (
             <Link
               to="/host"
               className="hidden rounded-full px-3.5 py-2 text-sm font-semibold text-neutral-800 transition hover:bg-neutral-100 sm:inline-block"
