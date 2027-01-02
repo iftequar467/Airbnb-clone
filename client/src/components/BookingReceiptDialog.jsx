@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { format } from 'date-fns';
-import { X, Printer, Home, Calendar, Users, MapPin } from 'lucide-react';
+import { X, Printer, Calendar, Users, MapPin } from 'lucide-react';
 import { formatINR } from '../utils/currency';
+import BrandLogo from './BrandLogo';
 
 function formatShortDate(iso) {
   if (!iso) return '';
@@ -50,12 +51,7 @@ export default function BookingReceiptDialog({ open, booking, onClose }) {
           <div className="max-h-[78dvh] space-y-5 overflow-y-auto p-6 text-sm">
             <div className="flex items-start justify-between gap-4 border-b border-neutral-100 pb-4">
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-2 text-brand">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand text-white">
-                    <Home className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <span className="text-base font-extrabold text-neutral-900">StayNest</span>
-                </div>
+                <BrandLogo size="sm" />
                 <p className="text-xs text-neutral-500">
                   Confirmation ID:{' '}
                   <strong className="font-mono text-neutral-800">

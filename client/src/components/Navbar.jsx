@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import BrandLogo from './BrandLogo';
 
 export default function Navbar() {
   const { user, isAuthenticated, isHost, logout } = useAuth();
@@ -20,7 +21,12 @@ export default function Navbar() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const menuRef = useRef(null);
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [user?.avatar]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -73,13 +79,10 @@ export default function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           to="/"
-          className="group inline-flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-2"
+          className="group inline-flex shrink-0 items-center rounded-xl focus-visible:outline-2"
           aria-label="StayNest home"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white shadow-sm transition group-hover:scale-105">
-            <Home className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span className="text-lg font-extrabold tracking-tight text-brand">staynest</span>
+          <BrandLogo size="md" />
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-2 md:flex">
@@ -147,10 +150,11 @@ export default function Navbar() {
             ) : (
               <Menu className="h-4 w-4" aria-hidden="true" />
             )}
-            {isAuthenticated && user?.avatar ? (
+            {isAuthenticated && user?.avatar && !avatarFailed ? (
               <img
                 src={user.avatar}
                 alt={user.name}
+                onError={() => setAvatarFailed(true)}
                 className="h-7 w-7 rounded-full object-cover"
               />
             ) : (

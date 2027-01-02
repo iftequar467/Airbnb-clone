@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Home, AlertCircle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { getApiErrorMessage } from '../services/api';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import BrandLogo from '../components/BrandLogo';
 
 export default function RegisterPage() {
   useDocumentTitle('Create account');
@@ -40,8 +41,8 @@ export default function RegisterPage() {
     <main id="main-content" className="mx-auto flex min-h-[78dvh] max-w-md flex-col justify-center px-4 py-12">
       <div className="rounded-3xl border border-neutral-200 bg-white p-7 shadow-sm sm:p-8">
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-brand text-white">
-            <Home className="h-5 w-5" aria-hidden="true" />
+          <div className="mx-auto mb-3 flex justify-center">
+            <BrandLogo size="lg" showText={false} />
           </div>
           <h1 className="text-2xl font-extrabold text-neutral-900">Create your account</h1>
           <p className="mt-1 text-sm text-neutral-600">Join StayNest as a traveler or property host.</p>

@@ -1,16 +1,13 @@
 import { Link } from 'react-router-dom';
-import { Home } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 
 export default function Footer() {
   return (
     <footer className="mt-16 border-t border-neutral-200 bg-neutral-50">
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
         <div className="space-y-1.5">
-          <Link to="/" className="inline-flex items-center gap-2 text-brand">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand text-white">
-              <Home className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span className="text-base font-extrabold tracking-tight text-neutral-900">StayNest</span>
+          <Link to="/" className="group inline-flex items-center" aria-label="StayNest home">
+            <BrandLogo size="sm" />
           </Link>
         </div>
 
