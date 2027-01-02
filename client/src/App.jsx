@@ -5,6 +5,8 @@ import { ToastProvider } from './context/ToastContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
+import ScrollProgressBar from './components/ScrollProgressBar';
+import BackToTopButton from './components/BackToTopButton';
 import HomePage from './pages/HomePage';
 
 const ListingDetailPage = lazy(() => import('./pages/ListingDetailPage'));
@@ -12,6 +14,7 @@ const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const TripsPage = lazy(() => import('./pages/TripsPage'));
 const WishlistsPage = lazy(() => import('./pages/WishlistsPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const HostDashboardPage = lazy(() => import('./pages/HostDashboardPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
@@ -35,6 +38,7 @@ export default function App() {
       <ToastProvider>
         <AuthProvider>
           <div className="flex min-h-dvh flex-col bg-white">
+            <ScrollProgressBar />
             <Navbar />
             <div className="flex-1">
               <Suspense fallback={<RouteFallback />}>
@@ -43,6 +47,14 @@ export default function App() {
                   <Route path="/listings/:id" element={<ListingDetailPage />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
+                  <Route
+                    path="/profile"
+                    element={
+                      <ProtectedRoute>
+                        <ProfilePage />
+                      </ProtectedRoute>
+                    }
+                  />
                   <Route
                     path="/trips"
                     element={
@@ -72,6 +84,7 @@ export default function App() {
               </Suspense>
             </div>
             <Footer />
+            <BackToTopButton />
           </div>
         </AuthProvider>
       </ToastProvider>

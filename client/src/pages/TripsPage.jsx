@@ -1,14 +1,16 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
-import { Briefcase, Star, Calendar, Users, XCircle } from 'lucide-react';
+import { Briefcase, Star, Calendar, Users, XCircle, Receipt } from 'lucide-react';
 import { bookingService } from '../services/bookingService';
 import { getApiErrorMessage } from '../services/api';
 import { formatINR } from '../utils/currency';
+import { runViewTransition } from '../utils/viewTransition';
 import { useToast } from '../context/ToastContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import OptimizedImage from '../components/OptimizedImage';
 import ReviewForm from '../components/ReviewForm';
+import BookingReceiptDialog from '../components/BookingReceiptDialog';
 import ConfirmDialog from '../components/ConfirmDialog';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
@@ -31,9 +33,11 @@ export default function TripsPage() {
   const { showToast } = useToast();
 
   const [bookings, setBookings] = useState([]);
+  const [filterTab, setFilterTab] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [reviewBooking, setReviewBooking] = useState(null);
+  const [receiptBooking, setReceiptBooking] = useState(null);
   const [cancelBooking, setCancelBooking] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
 
@@ -54,6 +58,32 @@ export default function TripsPage() {
     loadBookings();
   }, [loadBookings]);
 
+  const counts = useMemo(() => {
+    return bookings.reduce(
+      (acc, b) => {
+        acc.all += 1;
+        if (b.status === 'confirmed' || b.status === 'pending') acc.upcoming += 1;
+        if (b.status === 'completed') acc.completed += 1;
+        if (b.status === 'cancelled') acc.cancelled += 1;
+        return acc;
+      },
+      { all: 0, upcoming: 0, completed: 0, cancelled: 0 }
+    );
+  }, [bookings]);
+
+  const filteredBookings = useMemo(() => {
+    if (filterTab === 'upcoming') {
+      return bookings.filter((b) => b.status === 'confirmed' || b.status === 'pending');
+    }
+    if (filterTab === 'completed') {
+      return bookings.filter((b) => b.status === 'completed');
+    }
+    if (filterTab === 'cancelled') {
+      return bookings.filter((b) => b.status === 'cancelled');
+    }
+    return bookings;
+  }, [bookings, filterTab]);
+
   const handleConfirmCancel = async () => {
     if (!cancelBooking) return;
     setUpdatingId(cancelBooking._id);
@@ -70,13 +100,41 @@ export default function TripsPage() {
   };
 
   return (
-    <main id="main-content" className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <main id="main-content" className="animate-page-enter mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <div>
         <h1 className="text-3xl font-extrabold tracking-tight text-neutral-900">My Trips</h1>
         <p className="mt-1 text-sm text-neutral-600">
-          Track upcoming stays, manage cancellations, and review completed trips.
+          Track upcoming stays, view itemized receipts, cancel reservations, and review completed trips.
         </p>
       </div>
+
+      {!loading && !error && bookings.length > 0 && (
+        <div
+          role="tablist"
+          aria-label="Filter trips by status"
+          className="sliding-tabs flex gap-2 overflow-x-auto border-b border-neutral-200 no-scrollbar"
+        >
+          {[
+            { id: 'all', label: `All (${counts.all})` },
+            { id: 'upcoming', label: `Upcoming (${counts.upcoming})` },
+            { id: 'completed', label: `Completed (${counts.completed})` },
+            { id: 'cancelled', label: `Cancelled (${counts.cancelled})` },
+          ].map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={filterTab === item.id}
+              onClick={() => runViewTransition(() => setFilterTab(item.id))}
+              className={`shrink-0 px-4 py-3 text-sm font-semibold transition ${
+                filterTab === item.id ? 'text-neutral-900' : 'text-neutral-500 hover:text-neutral-800'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {error ? (
         <ErrorState title="Could not load trips" message={error} onRetry={loadBookings} />
@@ -90,13 +148,21 @@ export default function TripsPage() {
         <EmptyState
           icon={Briefcase}
           title="No trips booked yet"
-          description="Once you reserve a stay, your itinerary and review options will appear here."
+          description="Once you reserve a stay, your itinerary, receipts, and review options will appear here."
           actionLabel="Explore stays"
           onAction={() => navigate('/')}
         />
+      ) : filteredBookings.length === 0 ? (
+        <EmptyState
+          icon={Briefcase}
+          title={`No ${filterTab} trips`}
+          description="Try switching tabs to view your other reservations."
+          actionLabel="Show all trips"
+          onAction={() => setFilterTab('all')}
+        />
       ) : (
         <div className="space-y-4">
-          {bookings.map((booking) => {
+          {filteredBookings.map((booking, idx) => {
             const listing = booking.listing;
             const statusClass = STATUS_STYLES[booking.status] || STATUS_STYLES.pending;
             const canCancel = booking.status === 'pending' || booking.status === 'confirmed';
@@ -104,7 +170,8 @@ export default function TripsPage() {
             return (
               <article
                 key={booking._id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs transition hover:shadow-sm sm:flex-row"
+                className="stagger-card flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs transition hover:border-neutral-300 hover:shadow-md sm:flex-row"
+                style={{ '--stagger-i': idx }}
               >
                 <Link
                   to={listing ? `/listings/${listing._id}` : '/'}
@@ -166,7 +233,15 @@ export default function TripsPage() {
                       Total: {formatINR(booking.totalPrice, { decimals: true })}
                     </p>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setReceiptBooking(booking)}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 px-3.5 py-2 text-xs font-semibold text-neutral-800 transition hover:border-neutral-900 hover:bg-neutral-50"
+                      >
+                        <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
+                        Receipt
+                      </button>
                       {booking.canReview && (
                         <button
                           type="button"
@@ -204,6 +279,12 @@ export default function TripsPage() {
           showToast('Thank you! Your review has been published.', 'success');
           loadBookings();
         }}
+      />
+
+      <BookingReceiptDialog
+        open={Boolean(receiptBooking)}
+        booking={receiptBooking}
+        onClose={() => setReceiptBooking(null)}
       />
 
       <ConfirmDialog

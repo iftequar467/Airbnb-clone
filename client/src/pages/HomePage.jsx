@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react
 import { Map as MapIcon, List as ListIcon } from 'lucide-react';
 import { listingService } from '../services/listingService';
 import { getApiErrorMessage } from '../services/api';
+import { getRecentListingIds } from '../utils/recentlyViewed';
+import { runViewTransition } from '../utils/viewTransition';
 import { useDebounce } from '../hooks/useDebounce';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import SearchBar from '../components/SearchBar';
@@ -40,6 +42,7 @@ export default function HomePage() {
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [showMap, setShowMap] = useState(false);
+  const [mapBounds, setMapBounds] = useState('');
   const [activeListingId, setActiveListingId] = useState(null);
   const [page, setPage] = useState(1);
 
@@ -62,7 +65,13 @@ export default function HomePage() {
   }, [filters]);
 
   const hasActiveSearch =
-    Boolean(debouncedQuery.trim() || appliedSearch.checkIn || appliedSearch.checkOut || appliedSearch.guests) ||
+    Boolean(
+      debouncedQuery.trim() ||
+        appliedSearch.checkIn ||
+        appliedSearch.checkOut ||
+        appliedSearch.guests ||
+        mapBounds
+    ) ||
     category !== 'All' ||
     activeFilterCount > 0;
 
@@ -80,11 +89,12 @@ export default function HomePage() {
       propertyType: filters.propertyType === 'All' ? '' : filters.propertyType,
       bedrooms: filters.bedrooms,
       amenities: filters.amenities.join(','),
+      bounds: showMap ? mapBounds : '',
       sort: filters.sort,
       page,
       limit: isCarouselHome || showMap ? 30 : 12,
     }),
-    [debouncedQuery, appliedSearch, category, filters, page, isCarouselHome, showMap]
+    [debouncedQuery, appliedSearch, category, filters, mapBounds, page, isCarouselHome, showMap]
   );
 
   const fetchListings = useCallback(async () => {
@@ -106,6 +116,10 @@ export default function HomePage() {
   }, [fetchListings]);
 
   const curatedRows = useMemo(() => {
+    const byId = new Map(listings.map((item) => [item._id, item]));
+    const recentlyViewed = getRecentListingIds()
+      .map((id) => byId.get(id))
+      .filter(Boolean);
     const indiaHomes = listings.filter(
       (item) => item.country?.toLowerCase() === 'india'
     );
@@ -115,15 +129,18 @@ export default function HomePage() {
     const coastalAndCabins = listings.filter((item) =>
       ['Beachfront', 'Cabins', 'Mountain', 'Tropical', 'Lakefront'].includes(item.category)
     );
-    return { indiaHomes, globalHomes, coastalAndCabins };
+    return { recentlyViewed, indiaHomes, globalHomes, coastalAndCabins };
   }, [listings]);
 
   const handleClearAll = () => {
-    setSearch(DEFAULT_SEARCH);
-    setAppliedSearch(DEFAULT_SEARCH);
-    setCategory('All');
-    setFilters(DEFAULT_FILTERS);
-    setPage(1);
+    runViewTransition(() => {
+      setSearch(DEFAULT_SEARCH);
+      setAppliedSearch(DEFAULT_SEARCH);
+      setCategory('All');
+      setFilters(DEFAULT_FILTERS);
+      setMapBounds('');
+      setPage(1);
+    });
   };
 
   return (
@@ -156,8 +173,10 @@ export default function HomePage() {
       <CategoryBar
         selectedCategory={category}
         onSelectCategory={(nextCat) => {
-          setCategory(nextCat);
-          setPage(1);
+          runViewTransition(() => {
+            setCategory(nextCat);
+            setPage(1);
+          });
         }}
         activeFilterCount={activeFilterCount}
         onOpenFilters={() => setFiltersOpen(true)}
@@ -212,20 +231,40 @@ export default function HomePage() {
                   listings={listings}
                   activeListingId={activeListingId}
                   heightClass="h-[360px] lg:h-[calc(100dvh-8.5rem)]"
+                  activeBounds={mapBounds}
+                  onSearchBounds={(nextBounds) => {
+                    setMapBounds(nextBounds);
+                    setPage(1);
+                  }}
+                  onClearBounds={() => {
+                    setMapBounds('');
+                    setPage(1);
+                  }}
                 />
               </Suspense>
             </div>
           </div>
         ) : isCarouselHome ? (
           <div className="space-y-12">
+            {curatedRows.recentlyViewed.length > 0 && (
+              <ListingCarousel
+                title="Recently viewed"
+                subtitle="Pick up right where you left off"
+                listings={curatedRows.recentlyViewed}
+                priorityFirst
+              />
+            )}
+
             <ListingCarousel
               title="Popular homes in India"
               subtitle="Sunlit villas, pine cabins, and heritage retreats loved by travelers"
               listings={curatedRows.indiaHomes}
-              priorityFirst
+              priorityFirst={curatedRows.recentlyViewed.length === 0}
               onExploreAll={() => {
-                setSearch((prev) => ({ ...prev, q: 'India' }));
-                setAppliedSearch((prev) => ({ ...prev, q: 'India' }));
+                runViewTransition(() => {
+                  setSearch((prev) => ({ ...prev, q: 'India' }));
+                  setAppliedSearch((prev) => ({ ...prev, q: 'India' }));
+                });
               }}
             />
 
@@ -339,8 +378,14 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => {
-              setShowMap((prev) => !prev);
-              setPage(1);
+              runViewTransition(() => {
+                setShowMap((prev) => {
+                  const next = !prev;
+                  if (!next) setMapBounds('');
+                  return next;
+                });
+                setPage(1);
+              });
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             aria-pressed={showMap}

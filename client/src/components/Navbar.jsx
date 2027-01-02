@@ -188,6 +188,14 @@ export default function Navbar() {
                       Explore homes
                     </Link>
                     <Link
+                      to="/profile"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-3 px-4 py-2.5 text-sm text-neutral-800 hover:bg-neutral-50"
+                    >
+                      <User className="h-4 w-4 text-neutral-500" aria-hidden="true" />
+                      Account Profile
+                    </Link>
+                    <Link
                       to="/trips"
                       onClick={() => setMenuOpen(false)}
                       className="flex items-center gap-3 px-4 py-2.5 text-sm text-neutral-800 hover:bg-neutral-50"

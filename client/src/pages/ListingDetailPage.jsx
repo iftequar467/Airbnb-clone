@@ -10,10 +10,14 @@ import {
   CheckCircle2,
   ArrowLeft,
   ShieldCheck,
+  Share2,
+  Check,
+  Images,
 } from 'lucide-react';
 import { listingService } from '../services/listingService';
 import { reviewService } from '../services/reviewService';
 import { getApiErrorMessage } from '../services/api';
+import { recordRecentListing } from '../utils/recentlyViewed';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -22,9 +26,9 @@ import StarRating from '../components/StarRating';
 import BookingWidget from '../components/BookingWidget';
 import ListingMap from '../components/ListingMap';
 import ReviewList from '../components/ReviewList';
+import ReviewForm from '../components/ReviewForm';
 import ErrorState from '../components/ErrorState';
 import PhotoLightbox from '../components/PhotoLightbox';
-import { Images } from 'lucide-react';
 
 export default function ListingDetailPage() {
   const { id } = useParams();
@@ -39,9 +43,34 @@ export default function ListingDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [deletingReviewId, setDeletingReviewId] = useState(null);
+  const [editingReview, setEditingReview] = useState(null);
   const [lightboxIndex, setLightboxIndex] = useState(null);
+  const [copiedShare, setCopiedShare] = useState(false);
 
   useDocumentTitle(listing ? listing.title : 'Stay details');
+
+  useEffect(() => {
+    if (listing?._id) {
+      recordRecentListing(listing._id);
+    }
+  }, [listing?._id]);
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    const shareTitle = listing?.title || 'StayNest';
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: shareTitle, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setCopiedShare(true);
+      showToast('Stay link copied to clipboard.', 'success');
+      setTimeout(() => setCopiedShare(false), 2200);
+    } catch {
+      // User dismissed share dialog or clipboard blocked
+    }
+  };
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -173,18 +202,37 @@ export default function ListingDetailPage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleToggleSave}
-            aria-pressed={isSaved}
-            className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-800 transition hover:border-neutral-900"
-          >
-            <Heart
-              className={`h-4 w-4 ${isSaved ? 'fill-brand text-brand' : 'text-neutral-700'}`}
-              aria-hidden="true"
-            />
-            {isSaved ? 'Saved' : 'Save'}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleShare}
+              className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-800 transition hover:border-neutral-900"
+            >
+              {copiedShare ? (
+                <>
+                  <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Share2 className="h-4 w-4 text-neutral-700" aria-hidden="true" />
+                  Share
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={handleToggleSave}
+              aria-pressed={isSaved}
+              className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-800 transition hover:border-neutral-900"
+            >
+              <Heart
+                className={`h-4 w-4 ${isSaved ? 'fill-brand text-brand' : 'text-neutral-700'}`}
+                aria-hidden="true"
+              />
+              {isSaved ? 'Saved' : 'Save'}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -470,10 +518,35 @@ export default function ListingDetailPage() {
         <ReviewList
           reviews={reviews}
           summary={reviewSummary}
+          onEditReview={(rev) => setEditingReview(rev)}
           onDeleteReview={handleDeleteReview}
           deletingId={deletingReviewId}
         />
       </section>
+
+      <ReviewForm
+        open={Boolean(editingReview)}
+        initialReview={editingReview}
+        booking={{ listing }}
+        onClose={() => setEditingReview(null)}
+        onSubmitted={(result) => {
+          setReviews((prev) =>
+            prev.map((item) => (item._id === result.review._id ? result.review : item))
+          );
+          setReviewSummary(result.summary);
+          setListing((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  averageRating: result.summary.averageRating,
+                  reviewCount: result.summary.reviewCount,
+                  ratingBreakdown: result.summary.ratingBreakdown,
+                }
+              : prev
+          );
+          showToast('Review updated.', 'success');
+        }}
+      />
 
       {/* Location Map */}
       <section className="space-y-4 border-t border-neutral-200 pt-10">

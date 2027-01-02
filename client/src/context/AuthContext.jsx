@@ -79,6 +79,12 @@ export function AuthProvider({ children }) {
     setWishlistIds(new Set());
   }, []);
 
+  const updateProfile = useCallback(async (payload) => {
+    const updatedUser = await authService.updateProfile(payload);
+    setUser(updatedUser);
+    return updatedUser;
+  }, []);
+
   const toggleWishlist = useCallback(async (listingId) => {
     let wasSaved = false;
     setWishlistIds((prev) => {
@@ -120,9 +126,10 @@ export function AuthProvider({ children }) {
       login,
       register,
       logout,
+      updateProfile,
       toggleWishlist,
     }),
-    [user, authLoading, wishlistIds, login, register, logout, toggleWishlist]
+    [user, authLoading, wishlistIds, login, register, logout, updateProfile, toggleWishlist]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

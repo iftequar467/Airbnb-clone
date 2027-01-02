@@ -11,7 +11,14 @@ const SUB_CATEGORIES = [
   { key: 'value', label: 'Value' },
 ];
 
-export default function ReviewForm({ open, booking, onClose, onSubmitted }) {
+export default function ReviewForm({
+  open,
+  booking,
+  initialReview = null,
+  onClose,
+  onSubmitted,
+}) {
+  const isEditing = Boolean(initialReview);
   const dialogRef = useRef(null);
   const [rating, setRating] = useState(5);
   const [subRatings, setSubRatings] = useState({
@@ -26,13 +33,24 @@ export default function ReviewForm({ open, booking, onClose, onSubmitted }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (open) {
+    if (!open) return;
+    if (initialReview) {
+      setRating(Math.round(initialReview.rating || 5));
+      setSubRatings({
+        cleanliness: Math.round(initialReview.ratings?.cleanliness ?? initialReview.rating ?? 5),
+        accuracy: Math.round(initialReview.ratings?.accuracy ?? initialReview.rating ?? 5),
+        communication: Math.round(initialReview.ratings?.communication ?? initialReview.rating ?? 5),
+        location: Math.round(initialReview.ratings?.location ?? initialReview.rating ?? 5),
+        value: Math.round(initialReview.ratings?.value ?? initialReview.rating ?? 5),
+      });
+      setComment(initialReview.comment || '');
+    } else {
       setRating(5);
       setSubRatings({ cleanliness: 5, accuracy: 5, communication: 5, location: 5, value: 5 });
       setComment('');
-      setError('');
     }
-  }, [open]);
+    setError('');
+  }, [open, initialReview]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -51,18 +69,27 @@ export default function ReviewForm({ open, booking, onClose, onSubmitted }) {
 
     setSubmitting(true);
     try {
-      const listingId =
-        typeof booking.listing === 'string' ? booking.listing : booking.listing._id;
-      const result = await reviewService.createReview(listingId, {
-        bookingId: booking._id,
-        rating,
-        ratings: subRatings,
-        comment: comment.trim(),
-      });
+      let result;
+      if (isEditing) {
+        result = await reviewService.updateReview(initialReview._id, {
+          rating,
+          ratings: subRatings,
+          comment: comment.trim(),
+        });
+      } else {
+        const listingId =
+          typeof booking.listing === 'string' ? booking.listing : booking.listing._id;
+        result = await reviewService.createReview(listingId, {
+          bookingId: booking._id,
+          rating,
+          ratings: subRatings,
+          comment: comment.trim(),
+        });
+      }
       onSubmitted?.(result);
       onClose?.();
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Could not submit your review.'));
+      setError(getApiErrorMessage(err, 'Could not save your review.'));
     } finally {
       setSubmitting(false);
     }
@@ -85,7 +112,7 @@ export default function ReviewForm({ open, booking, onClose, onSubmitted }) {
         <div className="flex items-center justify-between border-b border-neutral-200 px-6 py-4">
           <div>
             <h1 id="review-dialog-title" className="text-base font-bold text-neutral-900">
-              Review your stay
+              {isEditing ? 'Edit your review' : 'Review your stay'}
             </h1>
             {booking?.listing?.title && (
               <p className="text-xs text-neutral-500">{booking.listing.title}</p>
@@ -187,9 +214,15 @@ export default function ReviewForm({ open, booking, onClose, onSubmitted }) {
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white transition hover:bg-brand-dark disabled:opacity-55"
+            className="btn-brand-gradient rounded-full px-5 py-2 text-sm font-semibold text-white disabled:opacity-55"
           >
-            {submitting ? 'Submitting...' : 'Submit review'}
+            {submitting
+              ? isEditing
+                ? 'Saving...'
+                : 'Submitting...'
+              : isEditing
+                ? 'Save changes'
+                : 'Submit review'}
           </button>
         </div>
       </form>
