@@ -87,4 +87,31 @@ describe('Listings API', () => {
     const missing = await request(app).get('/api/listings/507f1f77bcf86cd799439011');
     expect(missing.status).toBe(404);
   });
+
+  test('filters listings by map bounds and hides paused listings from public search', async () => {
+    const hostToken = await registerUser('bounds@test.com', 'host');
+    const created = await request(app)
+      .post('/api/listings')
+      .set('Authorization', `Bearer ${hostToken}`)
+      .send(sampleListing);
+    const id = created.body.data._id;
+
+    const inside = await request(app).get('/api/listings?bounds=14,72,17,75');
+    expect(inside.status).toBe(200);
+    expect(inside.body.data).toHaveLength(1);
+
+    const outside = await request(app).get('/api/listings?bounds=30,75,35,80');
+    expect(outside.status).toBe(200);
+    expect(outside.body.data).toHaveLength(0);
+
+    const paused = await request(app)
+      .patch(`/api/listings/${id}`)
+      .set('Authorization', `Bearer ${hostToken}`)
+      .send({ isActive: false });
+    expect(paused.status).toBe(200);
+    expect(paused.body.data.isActive).toBe(false);
+
+    const publicAfterPause = await request(app).get('/api/listings');
+    expect(publicAfterPause.body.data).toHaveLength(0);
+  });
 });

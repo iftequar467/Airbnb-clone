@@ -74,4 +74,28 @@ describe('Auth API', () => {
     expect(invalid.status).toBe(400);
     expect(invalid.body.errors.length).toBeGreaterThanOrEqual(2);
   });
+
+  test('updates profile fields while keeping role immutable', async () => {
+    const reg = await request(app).post('/api/auth/register').send({
+      name: 'Guest User',
+      email: 'profile@example.com',
+      password: 'Password123',
+      role: 'guest',
+    });
+    const token = reg.body.data.token;
+
+    const updated = await request(app)
+      .patch('/api/auth/profile')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name: 'Updated Guest',
+        bio: 'Traveler and architecture enthusiast.',
+        role: 'host',
+      });
+
+    expect(updated.status).toBe(200);
+    expect(updated.body.data.user.name).toBe('Updated Guest');
+    expect(updated.body.data.user.bio).toBe('Traveler and architecture enthusiast.');
+    expect(updated.body.data.user.role).toBe('guest');
+  });
 });
