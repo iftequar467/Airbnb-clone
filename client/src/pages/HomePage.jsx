@@ -139,20 +139,22 @@ export default function HomePage() {
     const coastalAndCabins = listings.filter((item) =>
       ['Beachfront', 'Cabins', 'Mountain', 'Tropical', 'Lakefront'].includes(item.category)
     );
-    const cities = Array.from(new Set(listings.map((item) => item.city).filter(Boolean))).slice(0, 8);
+    const cities = Array.from(new Set(listings.map((item) => item.city).filter(Boolean))).slice(0, 6);
     const rated = listings.filter((item) => item.reviewCount > 0 && item.averageRating > 0);
     const avgRating =
       rated.length > 0
         ? (rated.reduce((sum, item) => sum + item.averageRating, 0) / rated.length).toFixed(2)
         : null;
     const countryCount = new Set(listings.map((item) => item.country).filter(Boolean)).size;
+    const heroShowcase = listings.slice(0, 3);
+    const spotlight = listings.length >= 8 ? listings.slice(3, 8) : listings.slice(0, 5);
     return {
       recentlyViewed,
       indiaHomes,
       globalHomes,
       coastalAndCabins,
-      heroShowcase: listings.slice(0, 3),
-      spotlight: listings.slice(0, 5),
+      heroShowcase,
+      spotlight,
       cities,
       avgRating,
       countryCount,
@@ -441,8 +443,8 @@ export default function HomePage() {
                   />
                 )}
 
-                {/* Magazine Bento Editor's Spotlight */}
-                {curatedRows.spotlight.length >= 3 && (
+                {/* Magazine Bento Editor's Spotlight (balanced 4x2 mosaic for 5 distinct stays) */}
+                {curatedRows.spotlight.length >= 5 && (
                   <section className="editorial-spotlight space-y-6 rounded-[32px] border border-[#e9e1d5] p-5 sm:p-8">
                     <div className="flex flex-wrap items-end justify-between gap-3">
                       <div>
@@ -468,7 +470,7 @@ export default function HomePage() {
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:grid-rows-2">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
                       {curatedRows.spotlight.slice(0, 5).map((item, idx) => {
                         const isLead = idx === 0;
                         return (
@@ -477,8 +479,8 @@ export default function HomePage() {
                             to={`/listings/${item._id}`}
                             className={`card-sheen scroll-reveal-card group relative overflow-hidden rounded-[24px] shadow-[0_12px_30px_rgba(18,18,21,0.1)] ${
                               isLead
-                                ? 'h-[320px] md:col-span-2 md:row-span-2 md:h-full md:min-h-[380px]'
-                                : 'h-[195px] md:h-[184px]'
+                                ? 'h-[300px] sm:col-span-2 lg:col-span-2 lg:row-span-2 lg:h-full lg:min-h-[388px]'
+                                : 'h-[190px] lg:h-[186px]'
                             }`}
                           >
                             <OptimizedImage

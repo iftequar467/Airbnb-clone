@@ -163,13 +163,13 @@ export default function ListingCard({ listing, priority = false, onHover, compac
           </div>
           <p className="truncate text-sm text-neutral-600">{listing.title}</p>
 
-          <div className="flex items-center justify-between gap-2 pt-1.5">
-            <p className="truncate text-xs font-medium text-neutral-500">
+          <div className="flex items-center justify-between gap-1.5 pt-1.5">
+            <p className="truncate text-[11px] font-medium text-neutral-500">
               {listing.propertyType} · {listing.maxGuests} guests
             </p>
-            <p className="shrink-0 rounded-full bg-[#f6f3ee] px-2.5 py-1 text-xs text-neutral-900 transition-colors duration-200 group-hover:bg-neutral-900 group-hover:text-white">
+            <p className="shrink-0 rounded-full bg-[#f6f3ee] px-2.5 py-0.5 text-[11px] text-neutral-900 transition-colors duration-200 group-hover:bg-neutral-900 group-hover:text-white">
               <span className="font-extrabold">{formatINR(listing.pricePerNight)}</span>
-              <span className="text-neutral-500 group-hover:text-neutral-300"> / nt</span>
+              <span className="text-neutral-500 group-hover:text-neutral-300">/nt</span>
             </p>
           </div>
         </div>
