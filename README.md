@@ -1,8 +1,8 @@
 # StayNest — Full Stack Airbnb Clone
 
 **Student:** iftequar467 | **Domain:** Full Stack  
-**Deployment:** Configured for Vercel/Netlify (`client/vercel.json`, `client/public/_redirects`) and Render (`server/render.yaml`) — see [Deployment](#deployment) to connect your live URLs.  
-*(Note: Free Render web services sleep when idle; allow 30–60 seconds for the first API request after deployment.)*
+**Live link:** https://airbnb-clone-silk-alpha.vercel.app/ (Backend: https://server-vtyk.vercel.app/)  
+**Repository:** https://github.com/iftequar467/Airbnb-clone
 
 ## 1. Overview
 
@@ -22,7 +22,7 @@ StayNest is a full-stack listings and booking platform built around the five-mod
 - [x] **Module 3 — Booking Flow End-to-End:** Sticky reservation widget powered by `react-day-picker` displaying blocked booked ranges from `/api/listings/:id/availability`; half-open interval overlap validation (`[checkIn, checkOut)`); server-side price computation (nightly total, cleaning fee, 12% service fee); atomic MongoDB transaction overlap prevention returning `409 Conflict` on concurrent double-bookings (with in-process lock fallback for standalone MongoDB).
 - [x] **Module 4 — Maps, Reviews & Host Dashboard:** Interactive Leaflet + OpenStreetMap split map view on Home (synced hover price-pill markers + listing popups) and embedded location map on Listing Detail; completed-stay-only review system with MongoDB `$group` aggregation updating listing average ratings and 5-category breakdowns; role-based Host Dashboard (`/host`) with KPI cards, listing create/edit/delete modals, active-booking delete protection, and reservation status transitions (`confirmed` → `completed` / `cancelled`).
 - [x] **Module 5 — Deployment & Polish:** Separate `client/` and `server/` `.env.example` templates; SPA deep-link rewrites (`client/vercel.json` and `client/public/_redirects`); `server/render.yaml` blueprint; responsive `OptimizedImage` component (`srcset`/`sizes`, lazy loading, `fetchpriority="high"` on LCP images, intrinsic `aspect-ratio` to minimize CLS); semantic HTML landmarks, native `<dialog>` modals, and keyboard focus styling.
-- [x] **Extras:** Wishlists / saved stays (`/wishlists`), OpenAPI 3.0 & Postman collection, Jest + Supertest integration suite (10 passing tests covering auth, roles, ObjectId validation, regex escaping, concurrent transaction double-booking, review aggregation, and wishlists).
+- [x] **Extras:** Wishlists / saved stays (`/wishlists`), Account Profile editing (`/profile`), inline review editing plus star-rating & keyword review filtering, printable itemized booking receipts (`@media print`), Host Analytics earnings bar chart + listing Pause/Publish toggle + reservation status filters & CSV export, Web Share / copy-link button, `Recently viewed` carousel (from live API records), map viewport `"Search this area"` bounds filter, scroll-progress bar, View Transitions & anchor-positioned sliding tab underlines, Back-to-Top button, toast countdown bars, Indian Rupee (`₹`) formatting (`en-IN`), Edge CDN caching (`bom1`), OpenAPI 3.0 & Postman collection, and Jest + Supertest integration suite (12 tests).
 
 ## 4. Screenshots
 
@@ -42,8 +42,8 @@ StayNest is a full-stack listings and booking platform built around the five-mod
 
 1. Clone the repository:
    ```bash
-   git clone <your-public-repo-url>
-   cd staynest-airbnb-clone
+   git clone https://github.com/iftequar467/Airbnb-clone.git
+   cd Airbnb-clone
    ```
 2. Install dependencies for both backend and frontend:
    ```bash
@@ -136,19 +136,19 @@ npm test
 ```
 
 Test suites cover:
-- `tests/auth.test.js` — registration, password hashing omission, duplicate `409`, login, `401` protection, Zod `400` validation
-- `tests/listings.test.js` — host role enforcement (`403`), CRUD lifecycle, ownership guard, regex escaping, invalid ObjectId `400`, missing resource `404`
+- `tests/auth.test.js` — registration, password hashing omission, duplicate `409`, login, `401` protection, Zod `400` validation, `PATCH /api/auth/profile` updates with immutable role
+- `tests/listings.test.js` — host role enforcement (`403`), CRUD lifecycle, ownership guard, regex escaping, invalid ObjectId `400`, missing resource `404`, map `bounds` filtering, hiding paused (`isActive: false`) listings
 - `tests/bookings.test.js` — server-side pricing calculation, self-booking block, overlapping conflict `409`, adjacent checkout/check-in support, concurrent double-booking prevention via MongoDB transactions, availability search exclusion, cancellation release
 - `tests/reviews.test.js` — completed-stay gating, duplicate review `409`, MongoDB rating aggregation and recalculation on delete, wishlist toggle
 
 ## Deployment
 
-- **Backend (Render):** Connect the repository, point to `server/render.yaml` (root directory `server`, health check `/api/health`), and set `MONGO_URI` and `CLIENT_URL` in the dashboard.
-- **Frontend (Vercel / Netlify):** Set root directory to `client`, configure `VITE_API_BASE_URL` to your deployed API URL ending in `/api`, and deploy. Deep links on refresh are handled by `client/vercel.json` and `client/public/_redirects`.
+- **Frontend (Vercel — live):** Deployed from `client/` at [https://airbnb-clone-silk-alpha.vercel.app/](https://airbnb-clone-silk-alpha.vercel.app/) with `VITE_API_BASE_URL` pointing to the backend API ending in `/api`. Deep links on refresh are handled by `client/vercel.json` and `client/public/_redirects`.
+- **Backend (Vercel — live):** Deployed from `server/` at [https://server-vtyk.vercel.app/](https://server-vtyk.vercel.app/) in region `bom1` (Mumbai, co-located with MongoDB Atlas) with `MONGO_URI`, `JWT_SECRET`, and `CLIENT_URL` configured as environment variables.
+- **Alternative backend (Render):** Connect the repository, point to `server/render.yaml` (root directory `server`, health check `/api/health`), and set `MONGO_URI` and `CLIENT_URL` in the dashboard.
 
 ## 9. Known limitations
 
-- **Live deployment URLs:** Deployment configs (`vercel.json`, `_redirects`, `render.yaml`) are committed and ready, but hosted Render/Vercel URLs have not yet been published by the repository owner.
 - **Image uploads:** Listings accept validated `https://` image URLs rather than multipart binary uploads to cloud object storage (such as Cloudinary or S3).
 - **Payments:** Checkout calculates totals server-side and confirms reservations immediately without a live payment gateway (Stripe/Razorpay).
-- **Render free tier cold starts:** Once deployed on a free Render tier, the first API request after idle periods may take 30–60 seconds to wake.
+- **Serverless cold starts:** The first API request after an idle period on serverless hosting (or Render free tier) may experience a brief cold-start delay; subsequent requests benefit from cached DB connections and CDN `s-maxage` headers.
