@@ -1,34 +1,123 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
-import { User, Heart, Briefcase, LayoutDashboard, ShieldCheck, CheckCircle2, AlertCircle } from 'lucide-react';
+import {
+  User,
+  Heart,
+  Briefcase,
+  LayoutDashboard,
+  ShieldCheck,
+  CheckCircle2,
+  AlertCircle,
+  Camera,
+  Upload,
+  Trash2,
+  Loader2,
+  Link2,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { getApiErrorMessage } from '../services/api';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { processAvatarFile } from '../utils/imageUpload';
 
 export default function ProfilePage() {
   useDocumentTitle('Account Profile');
   const { user, isHost, wishlistIds, updateProfile } = useAuth();
   const { showToast } = useToast();
+  const fileInputRef = useRef(null);
+  const initializedUserIdRef = useRef(null);
 
   const [form, setForm] = useState({
     name: '',
     bio: '',
     avatar: '',
   });
+  const [urlInput, setUrlInput] = useState('');
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
   const [error, setError] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
 
+  // Sync name/bio once per signed-in user so avatar uploads don't wipe unsaved text edits
   useEffect(() => {
     if (!user) return;
-    setForm({
-      name: user.name || '',
-      bio: user.bio || '',
-      avatar: user.avatar || '',
-    });
+    if (initializedUserIdRef.current !== user._id) {
+      initializedUserIdRef.current = user._id;
+      const currentAvatar = user.avatar || '';
+      setForm({
+        name: user.name || '',
+        bio: user.bio || '',
+        avatar: currentAvatar,
+      });
+      setUrlInput(currentAvatar.startsWith('data:') ? '' : currentAvatar);
+    } else {
+      const currentAvatar = user.avatar || '';
+      setForm((prev) => ({ ...prev, avatar: currentAvatar }));
+      if (!currentAvatar || !currentAvatar.startsWith('data:')) {
+        setUrlInput(currentAvatar);
+      }
+    }
   }, [user]);
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [form.avatar]);
+
+  const openFilePicker = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleAvatarFile = async (file) => {
+    if (!file) return;
+    setError('');
+    setSavedNotice(false);
+    setUploadingPhoto(true);
+    try {
+      const dataUrl = await processAvatarFile(file);
+      await updateProfile({ avatar: dataUrl });
+      setForm((prev) => ({ ...prev, avatar: dataUrl }));
+      setUrlInput('');
+      setAvatarError(false);
+      showToast('Profile picture updated!', 'success');
+    } catch (err) {
+      setError(getApiErrorMessage(err, err.message || 'Could not upload profile picture.'));
+    } finally {
+      setUploadingPhoto(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleFileChange = (event) => {
+    const file = event.target.files?.[0];
+    if (file) handleAvatarFile(file);
+  };
+
+  const handleDrop = (event) => {
+    event.preventDefault();
+    setIsDragging(false);
+    const file = event.dataTransfer.files?.[0];
+    if (file) handleAvatarFile(file);
+  };
+
+  const handleRemovePhoto = async () => {
+    setError('');
+    setSavedNotice(false);
+    setUploadingPhoto(true);
+    try {
+      await updateProfile({ avatar: '' });
+      setForm((prev) => ({ ...prev, avatar: '' }));
+      setUrlInput('');
+      setAvatarError(false);
+      showToast('Profile picture removed.', 'info');
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Could not remove profile picture.'));
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -36,11 +125,15 @@ export default function ProfilePage() {
     setSavedNotice(false);
     setSaving(true);
     try {
+      const trimmedUrl = urlInput.trim();
+      const nextAvatar =
+        trimmedUrl || (form.avatar.startsWith('data:') ? form.avatar : '');
       await updateProfile({
         name: form.name.trim(),
         bio: form.bio.trim(),
-        avatar: form.avatar.trim(),
+        avatar: nextAvatar,
       });
+      setForm((prev) => ({ ...prev, avatar: nextAvatar }));
       setSavedNotice(true);
       showToast('Profile updated successfully.', 'success');
     } catch (err) {
@@ -54,8 +147,20 @@ export default function ProfilePage() {
     ? format(new Date(user.createdAt), 'MMMM yyyy')
     : 'Recent member';
 
+  const hasUploadedDataAvatar = form.avatar.startsWith('data:');
+  const showAvatarImage = Boolean(form.avatar) && !avatarError;
+
   return (
     <main id="main-content" className="animate-page-enter mx-auto max-w-4xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        onChange={handleFileChange}
+        className="sr-only"
+        aria-label="Choose a profile picture"
+      />
+
       <div>
         <h1 className="text-3xl font-extrabold tracking-tight text-neutral-900">Account Profile</h1>
         <p className="mt-1 text-sm text-neutral-600">
@@ -66,20 +171,58 @@ export default function ProfilePage() {
       <div className="grid grid-cols-1 gap-8 md:grid-cols-[0.95fr_1.4fr] md:items-start">
         <section className="space-y-4 rounded-3xl border border-neutral-200 bg-white p-6 shadow-xs">
           <div className="flex flex-col items-center text-center">
-            {form.avatar ? (
-              <img
-                src={form.avatar}
-                alt={form.name || user?.name}
-                className="h-24 w-24 rounded-full object-cover ring-4 ring-neutral-100"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
-              />
-            ) : (
-              <div className="flex h-24 w-24 items-center justify-center rounded-full bg-neutral-900 text-3xl font-extrabold text-white ring-4 ring-neutral-100">
-                {(form.name || user?.name || 'U').charAt(0).toUpperCase()}
-              </div>
-            )}
+            <div className="relative">
+              {showAvatarImage ? (
+                <img
+                  src={form.avatar}
+                  alt={form.name || user?.name}
+                  className="h-28 w-28 rounded-full object-cover ring-4 ring-neutral-100"
+                  onError={() => setAvatarError(true)}
+                />
+              ) : (
+                <div className="flex h-28 w-28 items-center justify-center rounded-full bg-neutral-900 text-3xl font-extrabold text-white ring-4 ring-neutral-100">
+                  {(form.name || user?.name || 'U').charAt(0).toUpperCase()}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={openFilePicker}
+                disabled={uploadingPhoto}
+                title="Upload profile picture"
+                aria-label="Upload profile picture"
+                className="absolute right-0 bottom-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-neutral-900 text-white shadow-md transition hover:scale-105 hover:bg-brand disabled:opacity-60"
+              >
+                {uploadingPhoto ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Camera className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={openFilePicker}
+                disabled={uploadingPhoto}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-neutral-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-800 transition hover:border-neutral-900 hover:bg-neutral-50 disabled:opacity-60"
+              >
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                {uploadingPhoto ? 'Uploading...' : form.avatar ? 'Change photo' : 'Upload photo'}
+              </button>
+              {form.avatar && (
+                <button
+                  type="button"
+                  onClick={handleRemovePhoto}
+                  disabled={uploadingPhoto}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Remove
+                </button>
+              )}
+            </div>
 
             <h2 className="mt-4 text-xl font-bold text-neutral-900">{user?.name}</h2>
             <p className="text-sm text-neutral-500">{user?.email}</p>
@@ -140,6 +283,49 @@ export default function ProfilePage() {
             <h2 className="text-lg font-bold text-neutral-900">Edit profile</h2>
           </div>
 
+          {/* Drag-and-drop & click profile photo uploader */}
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={handleDrop}
+            className={`rounded-2xl border-2 border-dashed p-4 transition ${
+              isDragging
+                ? 'border-brand bg-brand-soft/40'
+                : 'border-neutral-200 bg-neutral-50/70 hover:border-neutral-300'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <p className="text-xs font-bold uppercase tracking-wide text-neutral-700">
+                  Profile picture
+                </p>
+                <p className="text-xs text-neutral-500">
+                  {hasUploadedDataAvatar
+                    ? 'Custom photo uploaded. Drop a new image or click to replace.'
+                    : 'Drop an image here or click Upload photo (JPG, PNG, WebP · max 5 MB).'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={openFilePicker}
+                  disabled={uploadingPhoto}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-neutral-900 px-4 py-2 text-xs font-bold text-white transition hover:bg-neutral-800 disabled:opacity-60"
+                >
+                  {uploadingPhoto ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  {uploadingPhoto ? 'Uploading...' : 'Upload photo'}
+                </button>
+              </div>
+            </div>
+          </div>
+
           <div>
             <label htmlFor="profile-name" className="mb-1 block text-xs font-bold uppercase tracking-wide text-neutral-600">
               Full name
@@ -172,18 +358,32 @@ export default function ProfilePage() {
           </div>
 
           <div>
-            <label htmlFor="profile-avatar" className="mb-1 block text-xs font-bold uppercase tracking-wide text-neutral-600">
-              Avatar URL (optional https://)
+            <label htmlFor="profile-avatar" className="mb-1 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-neutral-600">
+              <Link2 className="h-3.5 w-3.5 text-neutral-400" aria-hidden="true" />
+              Or paste avatar URL (optional https://)
             </label>
             <input
               id="profile-avatar"
               type="url"
-              value={form.avatar}
+              value={urlInput}
               onChange={(e) => {
+                const nextUrl = e.target.value;
                 setSavedNotice(false);
-                setForm((prev) => ({ ...prev, avatar: e.target.value }));
+                setUrlInput(nextUrl);
+                if (nextUrl.trim()) {
+                  setForm((prev) => ({ ...prev, avatar: nextUrl.trim() }));
+                } else {
+                  setForm((prev) => ({
+                    ...prev,
+                    avatar: user?.avatar?.startsWith('data:') ? user.avatar : '',
+                  }));
+                }
               }}
-              placeholder="https://images.unsplash.com/..."
+              placeholder={
+                hasUploadedDataAvatar
+                  ? 'Leave blank to keep uploaded photo, or paste a URL to replace'
+                  : 'https://images.unsplash.com/...'
+              }
               className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-neutral-900 focus:outline-none"
             />
           </div>
@@ -226,7 +426,7 @@ export default function ProfilePage() {
           <div className="flex items-center justify-end gap-3 pt-2">
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || uploadingPhoto}
               className="btn-brand-gradient rounded-full px-6 py-2.5 text-sm font-bold text-white shadow-sm disabled:opacity-55"
             >
               {saving ? 'Saving...' : 'Save profile'}
