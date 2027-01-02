@@ -114,4 +114,27 @@ describe('Listings API', () => {
     const publicAfterPause = await request(app).get('/api/listings');
     expect(publicAfterPause.body.data).toHaveLength(0);
   });
+
+  test('accepts uploaded raster data-URI listing photo and rejects SVG data URI', async () => {
+    const hostToken = await registerUser('uploadhost@test.com', 'host');
+    const validWebp =
+      'data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=';
+
+    const ok = await request(app)
+      .post('/api/listings')
+      .set('Authorization', `Bearer ${hostToken}`)
+      .send({ ...sampleListing, images: [validWebp] });
+    expect(ok.status).toBe(201);
+    expect(ok.body.data.images[0]).toBe(validWebp);
+
+    const badSvg = await request(app)
+      .post('/api/listings')
+      .set('Authorization', `Bearer ${hostToken}`)
+      .send({
+        ...sampleListing,
+        images: ['data:image/svg+xml;base64,PHN2Zz48L3N2Zz4='],
+      });
+    expect(badSvg.status).toBe(400);
+    expect(badSvg.body.success).toBe(false);
+  });
 });

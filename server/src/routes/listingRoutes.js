@@ -11,11 +11,27 @@ const { validateBody, validateQuery, validateObjectId } = require('../middleware
 
 const router = express.Router();
 
+const MAX_IMAGE_URL_LENGTH = 2048;
+const MAX_IMAGE_DATA_URL_LENGTH = 420_000;
+const SAFE_DATA_IMAGE_REGEX = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/i;
+
 const imageUrlSchema = z
   .string()
   .trim()
-  .url('Each image must be a valid URL')
-  .refine((url) => /^https?:\/\//i.test(url), 'Image URLs must use http or https');
+  .refine((val) => {
+    if (SAFE_DATA_IMAGE_REGEX.test(val)) {
+      return val.length <= MAX_IMAGE_DATA_URL_LENGTH;
+    }
+    if (/^https?:\/\//i.test(val)) {
+      try {
+        new URL(val);
+        return val.length <= MAX_IMAGE_URL_LENGTH;
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  }, 'Each image must be an http(s) URL or a valid JPG/PNG/WebP/GIF upload.');
 
 const listingBodyBase = {
   title: z.string().trim().min(5, 'Title must be at least 5 characters').max(100),
