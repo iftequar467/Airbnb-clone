@@ -12,9 +12,6 @@ export default function Footer() {
             </span>
             <span className="text-base font-extrabold tracking-tight text-neutral-900">StayNest</span>
           </Link>
-          <p className="text-sm text-neutral-600">
-            Full-stack Airbnb-style listings and booking platform built with React, Express, MongoDB, JWT, and Leaflet.
-          </p>
         </div>
 
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-neutral-600">
@@ -34,7 +31,7 @@ export default function Footer() {
       </div>
       <div className="border-t border-neutral-200">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-neutral-500 sm:flex-row sm:px-6 lg:px-8">
-          <p>&copy; {new Date().getFullYear()} StayNest. SapphireIQ Full Stack Capstone Project.</p>
+          <p>&copy; {new Date().getFullYear()} StayNest</p>
           <p>Maps powered by OpenStreetMap &amp; Leaflet</p>
         </div>
       </div>
