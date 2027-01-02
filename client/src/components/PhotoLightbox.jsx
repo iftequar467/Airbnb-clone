@@ -64,7 +64,7 @@ export default function PhotoLightbox({
             key={images[index]}
             src={images[index]}
             alt={`${title} photo ${index + 1}`}
-            className="max-h-[70dvh] w-full object-contain animate-fade-in"
+            className="photo-swap max-h-[70dvh] w-full object-contain"
           />
 
           {images.length > 1 && (

@@ -452,4 +452,192 @@ dialog::backdrop {
   .skeleton {
     animation: none;
   }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Scroll progress bar (native scroll-timeline with JS transform fallback) */
+.scroll-progress-bar {
+  background-image: linear-gradient(90deg, #ff385c 0%, #e61e4d 55%, #d70466 100%);
+  transform: scaleX(0);
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes growScrollProgress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .scroll-progress-bar {
+      animation: growScrollProgress auto linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* Floating Back-to-Top button */
+.back-to-top-btn {
+  opacity: 0;
+  transform: translateY(14px) scale(0.92);
+  transition:
+    opacity 220ms var(--ease-airbnb),
+    transform 260ms var(--ease-spring),
+    border-color 180ms ease,
+    box-shadow 200ms var(--ease-airbnb);
+}
+
+.back-to-top-btn.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Toast countdown bar */
+@keyframes toastDrain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.toast-progress {
+  animation: toastDrain var(--toast-duration, 3800ms) linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-progress {
+    animation: none;
+  }
+}
+
+/* Animated bar fills for review breakdowns and host analytics */
+@keyframes barGrowX {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.bar-fill-x {
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar-fill-x {
+    animation: barGrowX 650ms var(--ease-airbnb) both;
+  }
+}
+
+/* Smooth photo swap crossfade inside ListingCard and Lightbox */
+@keyframes photoFade {
+  from {
+    opacity: 0.4;
+    transform: scale(1.02);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .photo-swap {
+    animation: photoFade 260ms var(--ease-airbnb) both;
+  }
+}
+
+/* Subtle view transition crossfade */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 220ms;
+    animation-timing-function: var(--ease-airbnb);
+  }
+}
+
+/* Sliding tab underline using CSS anchor positioning (progressive enhancement) */
+.sliding-tabs {
+  position: relative;
+}
+
+.sliding-tabs > button[aria-selected='true'] {
+  anchor-name: --active-tab;
+}
+
+@supports (position-anchor: --active-tab) {
+  .sliding-tabs::before {
+    content: '';
+    position: absolute;
+    position-anchor: --active-tab;
+    inset-block-end: 0;
+    inset-inline-start: anchor(self-start);
+    inset-inline-end: anchor(self-end);
+    block-size: 2.5px;
+    border-radius: 9999px;
+    background: #171717;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sliding-tabs::before {
+      transition: inset 240ms var(--ease-airbnb);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .sliding-tabs::before {
+      background: CanvasText;
+    }
+  }
+}
+
+@supports not (position-anchor: --active-tab) {
+  .sliding-tabs > button[aria-selected='true'] {
+    border-bottom: 2.5px solid #171717;
+  }
+}
+
+/* Subtle elevated card hover for interactive listing cards */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card-hover-lift {
+    transition: transform 240ms var(--ease-airbnb);
+  }
+
+  .card-hover-lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Clean print stylesheet for booking confirmation receipts */
+@media print {
+  header,
+  footer,
+  .scroll-progress-bar,
+  .back-to-top-btn,
+  .floating-map-pill,
+  .no-print {
+    display: none !important;
+  }
+
+  dialog::backdrop {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+  }
+
+  dialog:modal {
+    max-inline-size: 100% !important;
+    max-block-size: none !important;
+    box-shadow: none !important;
+  }
 }

@@ -63,7 +63,7 @@ export default function ListingCard({ listing, priority = false, onHover, compac
 
   return (
     <article
-      className="group flex flex-col"
+      className="card-hover-lift group flex flex-col"
       onMouseEnter={() => {
         onHover?.(listing._id);
         prefetchDetail();
@@ -79,7 +79,7 @@ export default function ListingCard({ listing, priority = false, onHover, compac
             alt={`${listing.title} in ${listing.city}, ${listing.country}`}
             priority={priority && imageIndex === 0}
             aspectClass={compact ? 'aspect-[20/19]' : 'aspect-[4/3]'}
-            className="transition duration-500 ease-[cubic-bezier(0.2,0,0,1)] group-hover:scale-[1.04]"
+            className="photo-swap transition duration-500 ease-[cubic-bezier(0.2,0,0,1)] group-hover:scale-[1.04]"
           />
 
           <span className="absolute top-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-neutral-900 shadow-[0_2px_8px_rgba(0,0,0,0.14)] backdrop-blur-xs">
