@@ -98,4 +98,30 @@ describe('Auth API', () => {
     expect(updated.body.data.user.bio).toBe('Traveler and architecture enthusiast.');
     expect(updated.body.data.user.role).toBe('guest');
   });
+
+  test('accepts uploaded raster avatar data URI and rejects SVG data URI', async () => {
+    const reg = await request(app).post('/api/auth/register').send({
+      name: 'Photo User',
+      email: 'photo@example.com',
+      password: 'Password123',
+      role: 'guest',
+    });
+    const token = reg.body.data.token;
+
+    const validWebp =
+      'data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=';
+    const ok = await request(app)
+      .patch('/api/auth/profile')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ avatar: validWebp });
+    expect(ok.status).toBe(200);
+    expect(ok.body.data.user.avatar).toBe(validWebp);
+
+    const svgBad = await request(app)
+      .patch('/api/auth/profile')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ avatar: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=' });
+    expect(svgBad.status).toBe(400);
+    expect(svgBad.body.success).toBe(false);
+  });
 });
