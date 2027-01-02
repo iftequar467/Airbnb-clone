@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom';
 import BrandLogo from './BrandLogo';
+import { useAuth } from '../context/AuthContext';
 
 export default function Footer() {
+  const { isAuthenticated, isHost } = useAuth();
+
   return (
     <footer
       data-reveal="fade"
@@ -27,15 +30,33 @@ export default function Footer() {
           <Link to="/" className="transition hover:text-white">
             Explore stays
           </Link>
-          <Link to="/trips" className="transition hover:text-white">
-            My trips
-          </Link>
-          <Link to="/wishlists" className="transition hover:text-white">
-            Wishlists
-          </Link>
-          <Link to="/host" className="transition hover:text-white">
-            Host dashboard
-          </Link>
+          {isAuthenticated ? (
+            <>
+              <Link to="/trips" className="transition hover:text-white">
+                My trips
+              </Link>
+              <Link to="/wishlists" className="transition hover:text-white">
+                Wishlists
+              </Link>
+              <Link to="/profile" className="transition hover:text-white">
+                Profile
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="transition hover:text-white">
+                Sign in
+              </Link>
+              <Link to="/register" className="transition hover:text-white">
+                Create account
+              </Link>
+            </>
+          )}
+          {isHost && (
+            <Link to="/host" className="transition hover:text-white">
+              Host dashboard
+            </Link>
+          )}
         </nav>
       </div>
 

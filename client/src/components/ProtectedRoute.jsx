@@ -1,4 +1,4 @@
-import { Navigate, Link, useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function ProtectedRoute({ children, requireRole }) {
@@ -17,25 +17,11 @@ export default function ProtectedRoute({ children, requireRole }) {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
   }
 
   if (requireRole && user?.role !== requireRole) {
-    return (
-      <div className="mx-auto max-w-xl px-4 py-20 text-center">
-        <h1 className="text-2xl font-bold text-neutral-900">Host access required</h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Your current account is registered as a <strong>{user?.role}</strong>. Sign in with a host
-          account to manage properties and view host reservations.
-        </p>
-        <Link
-          to="/"
-          className="mt-6 inline-block rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800"
-        >
-          Back to stays
-        </Link>
-      </div>
-    );
+    return <Navigate to="/" replace />;
   }
 
   return children;
